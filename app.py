@@ -281,8 +281,10 @@ def audition(q):
         items = [voices.profile(q["uid"])]
     else:
         desc = q["description"]
-        if not desc.strip() or len(desc) > 1000:
-            raise ValueError("请检查声音描述")
+        # A Voice Description is an approved asset, not a short audition script.
+        # Validate emptiness without modifying or imposing an arbitrary length on it.
+        if not isinstance(desc, str) or not desc.strip():
+            raise ValueError("Voice Description 必须是非空文本")
         styles = voices.PRESETS if q.get("all") else {q["style"]: desc}
         items = voices.design(styles, stage)
     texts = [(text, q.get("beat", ""), "dict" if q.get("dict") else "raw")]
