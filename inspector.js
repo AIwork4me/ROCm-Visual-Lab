@@ -48,7 +48,7 @@ function panel(){
 }
 function update(){
   const n=now(),b=current(),e=selected()
-  const state=renderAt(n/R)
+  const state=renderAt(n/R);if($('safe').checked)checkBounds()
   $('now').textContent=`${fmt(n)} / ${fmt(T.samples)}　F${Math.floor(n/1600)}　${n} smp`
   $('head').style.left=n/T.samples*100+'%'
   $('observed').textContent=e.cue+'  /  SVG '+state.states[e.id]+'　·　'+b.events.map(x=>x.action+' '+state.states[x.id]).join('　')
@@ -89,7 +89,7 @@ $('loop').onchange=()=>loopBeat=$('loop').checked?current():null
 $('rate').onchange=()=>{A.playbackRate=+$('rate').value;update()}
 $('prev').onclick=()=>seek((Math.floor(now()/1600)-1)*1600)
 $('next').onclick=()=>seek(Math.min(T.samples-1600,(Math.floor(now()/1600)+1)*1600))
-$('safe').onchange=()=>$('zone').hidden=!$('safe').checked
+$('safe').onchange=()=>safeArea()
 $('events').onchange=()=>choose($('events').value)
 $('subs').onchange=()=>{subId=$('subs').value;panel();seek(subItem().start)}
 $('locate').onclick=()=>seek(selected().trigger)
@@ -130,7 +130,9 @@ async function act(action,extra){
       if(action==='export'||action==='regenerate'){
         if(JSON.stringify(D.o)!==JSON.stringify(O))throw Error('请先保存调整')
       }
-      init(await request(action,extra))
+      const result=await request(action,extra)
+      if(result.started)await watch(action)
+      else init(result)
     }
     $('progress').textContent=action+' ✓　PENDING_HUMAN'
   }catch(err){$('progress').textContent=err.message+' · 可重试'}
@@ -190,6 +192,7 @@ $('zoomBeat').onclick=()=>{const b=current();zoom(T.samples/(b.end-b.start));$('
 window.onresize=()=>{if(T)draw()}
 function init(data){
   const last=T?now():0
+  loopBeat=null;stopAt=null
   if(!T||T.pcm_sha256!==data.t.pcm_sha256){
     A.src='/audio/master.wav?v='+data.t.pcm_sha256
     A.onloadedmetadata=()=>seek(last)
@@ -197,6 +200,5 @@ function init(data){
   D=data;O=structuredClone(D.o);historyStack=[]
   $('status').textContent=D.status
   $('movie').disabled=D.status!=='MP4 草稿'
-  install(D.t)
+  install(D.t);showVersion()
 }
-fetch('/data').then(r=>r.json()).then(init)

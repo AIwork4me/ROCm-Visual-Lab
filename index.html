@@ -1,6 +1,29 @@
 <!doctype html>
 <html lang="zh"><meta charset="utf-8"><title>ROCm Visual Lab · AV Sync</title>
 <link rel="stylesheet" href="/style.css">
+<nav><button id="production" class="active">视频生产</button><button id="voices">Voice Studio</button><span id="task"></span></nav>
+<section id="voicePage" hidden>
+<div class="composer">
+<strong>讲解声音</strong><div id="presets"></div>
+<label>Voice Description · 仅设计原创合成声音<textarea id="desc" rows="7"></textarea></label>
+<div class="tools">试听稿<select id="source"></select><label><input type="checkbox" id="convert" checked>术语优化</label></div>
+<textarea id="script" rows="5"></textarea>
+<p id="reading"></p>
+<div class="voiceActions">
+<button id="one" disabled>生成新候选</button> <button id="four" disabled>四预设同稿比较</button>
+<div id="voiceStatus" hidden>
+<div class="tools"><b id="voiceStep" role="status"></b><span id="voiceElapsed"></span></div>
+<progress id="voiceBar" aria-label="声音生成步骤"></progress>
+<div id="voiceNote"></div>
+<button id="listenNew" hidden>试听新声音 →</button>
+</div></div>
+<p>每次设计生成一条参考，再由 Base 合成试听稿与技术数字稿。比较使用四套原始模板。相同描述再次采样会得到新声音。</p>
+</div>
+<div class="library"><strong>本地试听 · 参考与生产声音</strong><div id="cards"></div></div>
+</section>
+<div id="videoPage">
+<div class="tools bar"><select id="profiles"></select><span id="match"></span><button id="full" class="active">重新生成整部视频</button><button id="hold" hidden>暂停自动导出</button>
+<select id="versions"></select><button id="compare">播放旧版</button><button id="restore">回退到此版</button></div>
 <header><strong>◩　ROCm Visual Lab</strong> <span>EP01　/　S06　·　AV SYNC INSPECTOR</span>
 <small id="status"></small><button id="save">保存调整</button><button id="export">导出草稿</button><button id="movie">成片预览</button></header>
 <main>
@@ -10,20 +33,23 @@
 <strong id="beat"></strong><p id="text"></p><div id="sub"></div><p id="now"></p>
 <div class="tools"><button id="prev">−1 帧</button><button id="play">▶ 播放</button><button id="next">+1 帧</button>
 <select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select> ×</div>
-<p><label><input id="loop" type="checkbox">Beat 循环</label>　<label><input id="safe" type="checkbox">手机安全区</label></p>
-<strong>语音实验　/　Vivian</strong><p id="spoken"></p>
+<p><label><input id="loop" type="checkbox">Beat 循环</label>　<label><input id="safe" type="checkbox">手机安全区</label>
+<select id="platform"><option value="16">小红书</option><option value="18">视频号</option></select>
+底部 <input id="bottom" type="number" min="0" max="45" value="16">%</p><p>
+<label>右侧 <input id="right" type="number" min="0" max="40" value="12">%</label> <span id="bounds"></span></p>
+<strong>本段语音对照</strong><p id="spoken"></p>
 <div id="ab"></div><button id="regen">重新合成所选版本</button>
 </div></section>
 <aside>
 <strong>事件检查</strong> <select id="events"></select>
 <p id="meta"></p><div id="observed"></div>
-<div class="tools"><button id="cue">试听锚点</button><button id="locate">计划触发</button><button id="verify">人工确认当前位置为锚点</button></div>
+<div class="tools"><button id="cue">试听锚点</button><button id="locate">计划触发</button><button id="mark">移动锚点</button><button id="verify">人工确认当前位置为锚点</button></div>
 <div class="edit"><label>偏移 ms<input id="offset" type="number"></label><label>持续 ms<input id="duration" type="number"></label>
 <select id="subs"></select><label>字幕起点 ms<input id="at" type="number"></label><label>字幕终点 ms<input id="until" type="number"></label></div>
 <button id="undo">撤销</button><button id="reset">重置事件和字幕</button>
 <p id="issues"></p></aside></main>
 <footer><div class="tools"><strong>时间轴</strong><button id="fit">全片</button><button id="zoomBeat">当前 Beat</button><input type="range" id="zoom" min="1" max="12" step=".1" value="1"><span id="progress">PENDING_HUMAN</span></div>
-<div class="tracks"><div class="names">节拍<br>旁白<br>事件<br>动画<br>字幕</div><div id="scroll"><div id="rail"><canvas id="tracks"></canvas><i id="head"></i></div></div></div></footer>
+<div class="tracks"><div class="names">节拍<br>旁白<br>事件<br>动画<br>字幕</div><div id="scroll"><div id="rail"><canvas id="tracks"></canvas><i id="head"></i></div></div></div></footer></div>
 <audio id="audio"></audio><audio id="audition"></audio>
 <dialog><button id="close">关闭</button><video controls></video></dialog>
-<script src="/animation.js"></script><script src="/inspector.js"></script></html>
+<script src="/animation.js"></script><script src="/inspector.js"></script><script src="/studio.js"></script></html>

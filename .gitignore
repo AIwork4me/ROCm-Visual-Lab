@@ -12,3 +12,5 @@ timeline.json
 overrides.json
 *.log
 .ruff_cache/
+studio/
+versions/

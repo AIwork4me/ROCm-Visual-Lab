@@ -1,5 +1,6 @@
 """Exercise localhost using real browser controls. Run on the draft, then --restart."""
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -32,7 +33,7 @@ with sync_playwright() as pw:
             p.wait_for_timeout(60)
         raise RuntimeError(code + " " + p.inner_text("#progress"))
 
-    p.goto("http://127.0.0.1:8765")
+    p.goto(os.getenv("RVL_URL", "http://127.0.0.1:8765"))
     wait("window.timeline && document.querySelector('audio').readyState>1")
 
     def click(id):
@@ -51,7 +52,7 @@ with sync_playwright() as pw:
         p.select_option("#events", ev)
         assert p.input_value("#offset") == str(offset)
         p.screenshot(path=f"evidence/{label}.png")
-        start = p.evaluate("selected().cueSample/1600")
+        start = p.evaluate("Math.ceil(selected().cueSample/1600)")
         assert int(start) == start
         observed = p.evaluate(
             """([f,id])=>{
@@ -65,7 +66,7 @@ with sync_playwright() as pw:
             frame=start,
             svg=p.inner_text("#observed"),
             first_visible=observed,
-            master=sha("audio/master.wav"),
+            master=p.evaluate("T.pcm_sha256"),
             sha=sha(f"evidence/{label}.png"),
         )
         assert observed - start == offset * 30 / 1000

@@ -1,4 +1,33 @@
-# ROCm Visual Lab · EP01 S06
+# ROCm Visual Lab · RVL03R
+
+PRD Lite 2.2.0 · EP01 S06 候选，待人审。[实物与七项反馈](evidence/rvl03r/README.md) · [哈希与设备记录](evidence/rvl03r/manifest.json) · [成片代表帧](evidence/rvl03r/finalsheet.jpg)
+
+在本次 Windows 工作区根目录启动，打开 [本地工作台](http://127.0.0.1:8771)。同一项目只运行一个写入服务。已有工作台时直接打开链接。
+
+```powershell
+$env:PATH="$PWD\.venv\Scripts;$PWD\.tools;$env:PATH"
+$env:PLAYWRIGHT_BROWSERS_PATH="$PWD\.tools\browsers"
+$env:PYTHONUTF8="1"
+python -m uvicorn app:app --host 127.0.0.1 --port 8771
+```
+
+1. 在 Voice Studio 选择预设或编辑描述，选择统一稿或当前 Beat。可以生成新候选，也可用已有参考继续合成。听完参考及至少两段不同的 Base 试听后命名。未认可时用「存为候选」，仅制作草稿。
+2. 在视频生产区选择声音，点击「重新生成整部视频」。预览期间点击暂停自动导出即可调整。先保存时机，再点「导出草稿」。手工确认锚点仅供听审者使用。
+3. 当前版本由 `versions/current.json` 指向，待导出版本保存在 `versions/editing.json`。用历史下拉框播放或恢复旧片。根目录原始 MP4 仍在原处。参考 WAV、候选和批准快照保存在本机 `studio/`，不随 Git 分发。仅适用于可信本机 S06 项目，当前不支持跨设备迁移 Profile。
+
+新检出按下方基线章节安装锁定环境并先生成原版 WAV 和时间轴。另在根目录执行以下命令获取官方模型。模型目录名为固定 revision。
+
+```powershell
+python -c "from huggingface_hub import snapshot_download; from studio import MODELS; [snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-'+kind,revision=rev,local_dir='.models/'+rev) for kind,rev in MODELS.items()]"
+```
+
+完成四预设生成后运行 `python check_studio.py`，在本机临时副本实测 M25 整片重生与回退，会使用 GPU 并保留测试目录。检查 F40 时保持上面的 PATH 与浏览器环境，另设 `$env:PYTHONPATH="$PWD"`，进入版本目录运行 `python ../../check_media.py` 与 `python ../../check_local.py`。后者在临时副本调用真实 GPU。只对未偏移且无字幕空隙的测试稿执行默认断言。运行 `check_live.py` 会保存编辑，只在可丢弃副本运行并设置 `RVL_URL` 指向其工作台。
+
+---
+
+## 2.1 基线留档
+
+下文为旧版操作与环境记录。当前以本文开头的版本路径、设备范围和验收状态为准。未测试的 RX 7900 XTX 为 NOT_RUN。
 
 PRD Lite 2.1.0 的单场景草稿。原仓库没有独立的定稿讲稿，[episode.md](episode.md) 按 PRD 示例补齐四个 Beat，需作者审阅。[工作台截图](evidence/restart.png) · [浏览器成片预览](evidence/playback.png) · [文件校验](evidence/hashes.json)
 
@@ -19,7 +48,7 @@ python app.py
 
 ## 从干净检出复现
 
-本次测试设备为 Windows 11、Radeon 8060S **gfx1151**。RX 7900 XTX **gfx1100** 物理验收 BLOCKED。以下锁文件仅对应实测架构。其他架构需单独安装 AMD 对应架构的设备包并验证。没有 CPU 或远程语音回退。
+本次测试设备为 Windows 11、Radeon 8060S **gfx1151**。RX 7900 XTX **gfx1100** 物理验收 NOT_RUN。以下锁文件仅对应实测架构。其他架构需单独安装 AMD 对应架构的设备包并验证。没有 CPU 或远程语音回退。
 
 准备 Python 3.12、uv、微软中文雅黑字体、带 libx264 的 FFmpeg / FFprobe 8.1，放在 PATH 或项目 .tools 目录。按 [Qwen3-TTS-ROCm](https://github.com/AIwork4me/Qwen3-TTS-ROCm) 的 CustomVoice、BF16 和 SDPA 路径调用官方包。使用已固定的运行时集合，跳过上游 Gradio 演示依赖。soxr 是 librosa 的依赖，用于高质量重采样。推理在本地离线执行。
 

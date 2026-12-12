@@ -27,7 +27,9 @@ def parse(md):
                 scene = beat = None
             if level == 3:
                 beat = None
-            if (level == 2 and title.startswith("S")) or (level == 3 and title.startswith("B")):
+            if (level == 2 and title.startswith("S")) or (
+                level == 3 and title.startswith("B")
+            ):
                 m = re.fullmatch(r"([SB]\d+)\s*[：:]\s*(.+)", title)
                 if not m or (level == 3 and not scene):
                     fail(num, "缺少场景、ID 或标题")
@@ -61,7 +63,9 @@ def parse(md):
         pause = content("观察停顿") or "0"
         if not re.fullmatch(r"\d+(\.\d+)?\s*秒?", pause):
             fail(fields["观察停顿"][0][0], "停顿格式错误")
-        caps = content("字幕").splitlines() or re.findall(r".{1,16}(?:[，。！？]|$)|.{1,16}", text)
+        caps = content("字幕").splitlines() or re.findall(
+            r".{1,16}(?:[，。！？]|$)|.{1,16}", text
+        )
         events = []
         for line, raw in fields.get("事件", []):
             parts = [v.strip() for v in raw.lstrip("-* ").split("|")]
@@ -101,7 +105,12 @@ def parse(md):
                     "char": None,
                 }
             ]
-        b.update(text=text, captions=caps, pause=round(float(pause.rstrip("秒")) * RATE), events=events)
+        b.update(
+            text=text,
+            captions=caps,
+            pause=round(float(pause.rstrip("秒")) * RATE),
+            events=events,
+        )
     return beats
 
 
@@ -112,6 +121,29 @@ def ms(sample):
 def stamp(sample):
     t = ms(sample)
     return f"{t // 3600000:02}:{t // 60000 % 60:02}:{t // 1000 % 60:02},{t % 1000:03}"
+
+
+def clause_breaks(data, captions):
+    """Seek low-energy gaps near phrase boundaries. Estimates always require listening."""
+    import numpy as np
+
+    samples = np.frombuffer(data, "<i2").astype(float)
+    n = len(samples)
+    weights = [len(re.sub("[A-Za-z0-9]+", "词词", c)) for c in captions]
+    bounds = [0]
+    energy = np.cumsum(np.r_[0, samples * samples])
+    for j in range(1, len(weights)):
+        target = int(n * sum(weights[:j]) / sum(weights))
+        lo = max(bounds[-1] + 1, target - n // 5, 2400)
+        hi = min(n - 2400, target + n // 5, n - (len(weights) - j))
+        choices = np.arange(lo, hi, 480)
+        if len(choices):
+            power = (energy[choices + 2400] - energy[choices - 2400]) / 4800
+            target = int(
+                choices[np.argmin(np.log1p(power) + 10 * abs(choices - target) / n)]
+            )
+        bounds.append(target)
+    return bounds
 
 
 def assemble(overrides, write=False):
@@ -143,6 +175,9 @@ def assemble(overrides, write=False):
         row = variants[overrides.get(b["id"], {}).get("variant", "dict")]
         if row["spec"]["display_text"] != b["text"] or sha(row["path"]) != row["sha"]:
             raise ValueError("语音已过期 " + b["id"])
+        if Path("holds.json").exists():
+            # Leave time to follow the calculation and regroup before the next phrase.
+            b["pause"] = max(b["pause"], load("holds.json", {}).get(b["id"], 16800))
         data = pcm(row["path"])
         track.extend(data)
         stop = len(track) // 2
@@ -161,7 +196,9 @@ def assemble(overrides, write=False):
             variant=row["spec"]["variant"],
         )
         for e in b["events"]:
-            off = {"anticipate": -9600, "reinforce": 9600, "synchronize": 0}[e["strategy"]]
+            off = {"anticipate": -9600, "reinforce": 9600, "synchronize": 0}[
+                e["strategy"]
+            ]
             estimate = round((stop - start) * (e["char"] or 0) / len(b["text"]))
             apply(
                 e,
@@ -180,27 +217,36 @@ def assemble(overrides, write=False):
                 issues.append(e["id"] + " 语义待确认")
             if abs(e["offset"] - off) > 14400:
                 issues.append(e["id"] + " 偏离预期")
-            if not (start <= cue < stop and start <= e["trigger"] < e["trigger"] + e["duration"] <= end):
+            if not (
+                start <= cue < stop
+                and start <= e["trigger"] < e["trigger"] + e["duration"] <= end
+            ):
                 issues.append(e["id"] + " 事件越界")
         b["subs"] = []
-        count = len(b["captions"])
+        bounds = clause_breaks(data, b["captions"]) + [end - start]
         for j, caption in enumerate(b["captions"]):
             sub = {"id": f"{b['id']}.C{j}", "text": caption}
             apply(
                 sub,
                 {
-                    "at": (stop - start) * j // count,
-                    "until": (stop - start) * (j + 1) // count if j + 1 < count else end - start,
+                    "at": bounds[j],
+                    "until": bounds[j + 1],
                 },
                 [b["sha"], b["captions"], b["pause"]],
             )
-            sub.update(start=start + sub["at"], end=start + sub["until"])
+            sub.update(
+                start=start + sub["at"],
+                end=start + sub["until"],
+                source="estimated" if len(bounds) > 2 else "beat_boundary",
+            )
             if not start <= sub["start"] < sub["end"] <= end:
                 issues.append(sub["id"] + " 字幕越界")
             if j and sub["start"] < b["subs"][-1]["end"]:
                 issues.append(sub["id"] + " 字幕重叠")
             b["subs"].append(sub)
-            srt.append(f"{len(srt) + 1}\n{stamp(sub['start'])} --> {stamp(sub['end'])}\n{caption}\n")
+            srt.append(
+                f"{len(srt) + 1}\n{stamp(sub['start'])} --> {stamp(sub['end'])}\n{caption}\n"
+            )
     result = {
         "beats": beats,
         "issues": issues,
@@ -229,7 +275,13 @@ def assemble(overrides, write=False):
 
 
 def prepare(force=None):
-    generate({b["id"]: b["text"] for b in parse(MD.read_text("utf8"))}, force=force)
+    beats = parse(MD.read_text("utf8"))
+    if Path("profile.json").exists():
+        from studio import produce
+
+        produce(load("profile.json"), beats, force)
+    else:
+        generate({b["id"]: b["text"] for b in beats}, force=force)
     return assemble(load("overrides.json", {}), True)
 
 

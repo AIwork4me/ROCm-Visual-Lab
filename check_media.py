@@ -122,9 +122,9 @@ def verify_media(tl):
                 sp.check_output(FF + ["-i", "-", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], input=png)
             )[0]
             error = np.abs(pic.astype(np.int16) - ref)
-            errors[i] = [round(float(error.mean()), 3), round(float(error[1568:1701].mean()), 3)]
+            errors[i] = [round(float(error.mean()), 3), round(float(error[1410:1564].mean()), 3)]
             assert max(errors[i]) < 10, (i, errors[i])
-            assert state["subtitle"]
+            assert state["subtitle"] or i*FRAME>=tl["beats"][-1]["end"]
         browser.close()
     save(
         "evidence/media.json",

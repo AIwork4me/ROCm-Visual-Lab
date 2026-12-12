@@ -1,0 +1,39 @@
+{
+  "before": {
+    "S06.B01.dict": "b797e33caa4a1cb373acdc35750c64a365ccc51b62d0e2a8b71c4fa1c901fcce",
+    "S06.B01.raw": "9defdd04f67fce0c2770c86472de7c45b7d3d0be0a93d7ed8e3eff6fe08e0579",
+    "S06.B02.dict": "880b761071322349a427b1c70fa06a26eb999b6e63613a9747e87426179d3700",
+    "S06.B02.raw": "ad7133273e497809e61318d8a37c8da5033f62c88ce3c224f6c3c8b288c35e09",
+    "S06.B03.dict": "cdf98d4390d79659c5fb7a5e12fe1e9ebb0d82ee674f906aeb0c2182f6e003c9",
+    "S06.B03.raw": "0cb54a8014a85a1d2ad423dba3a4fc544f62c5c9998fc57662e731fb63bffcba",
+    "S06.B04.dict": "6379f1df3617136e9c26e6e0e785991d8238610163180bda244b7c587bf9bc97",
+    "S06.B04.raw": "ab64732d14bb2700c8d9a2a7fb0621e2d91ef63c075ce5923c7c74654b58378d"
+  },
+  "after": {
+    "S06.B01.dict": "872cbdd1b3f0b1dc5b9f09c103499a877623873e63b4ee457b3f2328e378c12b",
+    "S06.B01.raw": "9defdd04f67fce0c2770c86472de7c45b7d3d0be0a93d7ed8e3eff6fe08e0579",
+    "S06.B02.dict": "880b761071322349a427b1c70fa06a26eb999b6e63613a9747e87426179d3700",
+    "S06.B02.raw": "ad7133273e497809e61318d8a37c8da5033f62c88ce3c224f6c3c8b288c35e09",
+    "S06.B03.dict": "cdf98d4390d79659c5fb7a5e12fe1e9ebb0d82ee674f906aeb0c2182f6e003c9",
+    "S06.B03.raw": "0cb54a8014a85a1d2ad423dba3a4fc544f62c5c9998fc57662e731fb63bffcba",
+    "S06.B04.dict": "6379f1df3617136e9c26e6e0e785991d8238610163180bda244b7c587bf9bc97",
+    "S06.B04.raw": "ab64732d14bb2700c8d9a2a7fb0621e2d91ef63c075ce5923c7c74654b58378d"
+  },
+  "changed": [
+    "S06.B01.dict"
+  ],
+  "cache_s": 0.2541719000437297,
+  "regenerate_s": 102.3092327999766,
+  "issues": [
+    "S06.B01.E01 调整已过期，请重审",
+    "S06.B01.E01 语义待确认",
+    "S06.B01.E02 调整已过期，请重审",
+    "S06.B01.E02 语义待确认",
+    "S06.B02.E01 语义待确认",
+    "S06.B02.E02 语义待确认",
+    "S06.B03.E01 语义待确认",
+    "S06.B04.E01 语义待确认",
+    "S06.B04.E02 语义待确认"
+  ],
+  "new_samples": 1321600
+}
