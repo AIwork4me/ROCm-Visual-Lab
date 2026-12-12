@@ -111,13 +111,13 @@ def profile(uid):
 
 
 def design(descriptions, progress=print):
-    progress("加载 VoiceDesign")
+    progress("正在加载 VoiceDesign 模型")
     m = model("VoiceDesign")
     import torch
 
     seed = secrets.randbits(31)
     torch.manual_seed(seed)
-    progress(f"VoiceDesign · 合成 {len(descriptions)} 条参考音频")
+    progress(f"VoiceDesign 正在合成 {len(descriptions)} 条参考声音")
     start = time.perf_counter()
     wavs, sr = m.generate_voice_design(
         text=[REFERENCE] * len(descriptions),
@@ -202,12 +202,12 @@ def synth(m, prompts, specs):
 
 
 def auditions(profiles, texts, progress=print):
-    progress("加载 Base")
+    progress("正在加载 Base 模型")
     m = model("Base")
-    progress("从参考 WAV 重建声音条件")
+    progress("正在提取参考声音特征")
     prompts = [prompt(m, p)[0] for p in profiles]
     for i, (text, key, variant) in enumerate(texts, 1):
-        progress(f"Base · 跨文本试听 {i} / {len(texts)}")
+        progress(f"Base 正在合成第 {i} 段试听音频，共 {len(texts)} 段")
         specs = [spec(p, text, key, variant) for p in profiles]
         wavs, sr, elapsed = synth(m, prompts, specs)
         for p, s, wav in zip(profiles, specs, wavs, strict=True):

@@ -9,7 +9,14 @@
 <div class="tools">试听稿<select id="source"></select><label><input type="checkbox" id="convert" checked>术语优化</label></div>
 <textarea id="script" rows="5"></textarea>
 <p id="reading"></p>
-<button id="one" class="active">生成新候选</button> <button id="four">四预设同稿比较</button>
+<div class="voiceActions">
+<button id="one" disabled>生成新候选</button> <button id="four" disabled>四预设同稿比较</button>
+<div id="voiceStatus" hidden>
+<div class="tools"><b id="voiceStep" role="status"></b><span id="voiceElapsed"></span></div>
+<progress id="voiceBar" aria-label="声音生成步骤"></progress>
+<div id="voiceNote"></div>
+<button id="listenNew" hidden>试听新声音 →</button>
+</div></div>
 <p>每次设计生成一条参考，再由 Base 合成试听稿与技术数字稿。比较使用四套原始模板。相同描述再次采样会得到新声音。</p>
 </div>
 <div class="library"><strong>本地试听 · 参考与生产声音</strong><div id="cards"></div></div>

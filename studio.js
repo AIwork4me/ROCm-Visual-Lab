@@ -1,6 +1,10 @@
 const task=$('task')
 let lib,style='M40',timer
-const getJSON=async path=>(await fetch(path)).json()
+const getJSON=async path=>{
+  const res=await fetch(path)
+  if(!res.ok)throw Error('读取失败 '+res.status)
+  return res.json()
+}
 function tab(video){
   document.querySelectorAll('audio,video').forEach(a=>a.pause())
   $('videoPage').hidden=!video;$('voicePage').hidden=video
@@ -42,6 +46,74 @@ function hold(){
   task.textContent='预览暂停自动导出 · 可调整、保存，再点「导出草稿」'
 }
 $('hold').onclick=hold
+function voiceBusy(mode,uid){
+  const running=Boolean(mode)
+  const active=mode==='reuse'?document.querySelector('article[data-id="'+uid+'"] .reuse'):$(mode)
+  for(const el of document.querySelectorAll('#voicePage button:not(#listenNew),#voicePage textarea,#voicePage select,#convert')){
+    el.disabled=running
+    if(el===active){
+      el.dataset.idle??=el.textContent
+      el.setAttribute('aria-busy','true')
+      el.textContent='生成中…'
+    }else if(el.dataset.idle){
+      el.removeAttribute('aria-busy')
+      el.textContent=el.dataset.idle
+    }
+  }
+}
+function voiceStatus(state,title,note='',j={}){
+  const box=$('voiceStatus'),bar=$('voiceBar')
+  box.hidden=false;box.dataset.state=state
+  $('voiceStep').textContent=title
+  $('voiceNote').textContent=note
+  $('voiceElapsed').textContent=j.elapsed==null?'':Math.floor(j.elapsed/60)+' 分 '+Math.floor(j.elapsed%60)+' 秒'
+  $('listenNew').hidden=state!=='done'
+  bar.hidden=state==='failed'
+  bar.max=j.steps||1
+  if(state==='done')bar.value=bar.max
+  else if(j.step>1)bar.value=j.step-1
+  else bar.removeAttribute('value')
+}
+async function watchVoice(first){
+  let j=first, misses=0
+  while(true){
+    try{
+      j=await getJSON('/job')
+      misses=0
+    }catch(e){
+      if(++misses>=5)throw Error('无法获取进度，任务可能仍在运行。请刷新页面检查。')
+      voiceStatus('running','正在重新连接…','请勿重复提交',j)
+      await new Promise(resolve=>setTimeout(resolve,1200))
+      continue
+    }
+    if(j.action!=='audition'||j.start!==first.start)throw Error('任务状态已改变，请刷新查看候选。')
+    if(j.state==='failed'){
+      voiceStatus('failed',j.step?'第 '+j.step+' 步生成失败':'生成失败',j.message.replace(/^ValueError: /,'')+' · 可重新生成',j)
+      task.textContent='声音生成失败 · 可重试'
+      return
+    }
+    if(j.state==='done')break
+    const step=j.step?'第 '+j.step+' / '+j.steps+' 步':'准备中'
+    task.textContent='声音生成中 · '+step+' · '+j.elapsed+' s'
+    voiceStatus('running',step+'　'+j.message,'进度条按完成的步骤更新，每步耗时不同。',j)
+    await new Promise(resolve=>setTimeout(resolve,900))
+  }
+  lib=await getJSON('/voices')
+  cards()
+  const targets=[...$('cards').children].filter(el=>j.results.includes(el.dataset.id))
+  if(!targets.length)throw Error('候选列表未更新，请刷新后查看。')
+  for(const el of targets)el.classList.add('fresh')
+  $('listenNew').onclick=()=>{
+    tab(false)
+    const el=document.querySelector('article.fresh')
+    el.scrollIntoView({block:'center'})
+    const players=el.querySelectorAll('audio')
+    players[j.mode==='reuse'?players.length-1:0].play()
+  }
+  task.textContent='声音生成完成 · '+j.elapsed+' s'
+  voiceStatus('done',j.mode==='reuse'?'新试听已生成':'已生成 '+targets.length+' 个新候选',
+    '已在右侧标出本次结果，可直接试听。',j)
+}
 async function watch(action){
   while(true){
     const j=await getJSON('/job')
@@ -58,7 +130,6 @@ async function watch(action){
     await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)})
   }
   init(data)
-  if(action==='audition')cards()
   if(action==='full'){
     tab(true)
     await document.fonts.ready
@@ -77,17 +148,30 @@ $('videoPage').addEventListener('pointerdown',e=>{
   if(!$('hold').hidden&&e.target!==$('hold'))hold()
 },true)
 async function operation(action,q={}){
-  if(busy)return
+  if(busy){task.textContent='已有任务在运行，请等待完成';return}
   busy=true;task.textContent='处理中…'
+  const generating=action==='audition'
+  if(generating){
+    try{sessionStorage.setItem('voiceDraft',JSON.stringify(q))}catch{/* Storage may be disabled. */}
+    voiceBusy(q.uid?'reuse':q.all?'four':'one',q.uid)
+    voiceStatus('running','正在提交…')
+    $('voiceStatus').scrollIntoView({block:'nearest'})
+  }
   try{
     const r=await request(action,q)
-    if(r.started)await watch(action)
+    if(generating)await watchVoice(await getJSON('/job'))
+    else if(r.started)await watch(action)
     else{
       lib=await getJSON('/voices');init(r);cards()
       task.textContent='已保存 · 不自动生成视频'
     }
-  }catch(e){task.textContent=e.message+' · 可重试'}
-  finally{busy=false}
+  }catch(e){
+    task.textContent=e.message+' · 可重试'
+    if(generating)voiceStatus('failed','生成未完成',task.textContent)
+  }finally{
+    if(generating)voiceBusy()
+    busy=false
+  }
 }
 $('profiles').onchange=()=>{
   let v=$('profiles').value
@@ -125,9 +209,10 @@ function preset(id){
   for(const btn of $('presets').children)btn.classList.toggle('active',btn.textContent.startsWith(id))
 }
 function cards(){
+  if($('voiceStatus').dataset.state==='done')$('voiceStatus').hidden=true
   $('cards').replaceChildren()
   for(const p of lib.candidates){
-    const el=document.createElement('article')
+    const el=document.createElement('article');el.dataset.id=p.id
     const line=(tag,text)=>{
       let node=document.createElement(tag);node.textContent=text;el.append(node);return node
     }
@@ -143,7 +228,7 @@ function cards(){
       a.src='/sample/'+p.id+'/'+r.path.split('/').pop()
       a.onplay=()=>document.querySelectorAll('audio').forEach(v=>{if(v!==a)v.pause()})
     }
-    makeButton(el,'用此参考合成左侧文本',()=>audition(p.id))
+    makeButton(el,'用此参考合成左侧文本',()=>audition(p.id),'reuse')
     makeButton(el,'复制描述',()=>{style=p.style;$('desc').value=p.description})
     const row=line('p',''),name=document.createElement('input')
     name.placeholder='为声音命名';row.append(name)
@@ -161,10 +246,30 @@ async function boot(){
   init(await getJSON('/data'))
   for(const [i,k] of Object.keys(lib.presets).entries())
     makeButton($('presets'),k+' '+['沉稳导师','好奇工程师','科学导师','科技讲解者'][i],()=>preset(k))
-  preset(style)
+  let draft
+  try{draft=JSON.parse(sessionStorage.getItem('voiceDraft'))}catch{/* No restorable draft. */}
+  preset(draft?.style||style)
   $('source').replaceChildren(new Option('统一试听',''),...Object.keys(lib.beats).map(k=>new Option(k,k)))
-  $('source').onchange();cards()
-  if((await getJSON('/job')).state==='running')await watch('resume')
+  if(draft){
+    $('desc').value=draft.description;$('source').value=draft.beat
+    $('script').value=draft.text;$('convert').checked=draft.dict
+    $('script').oninput()
+  }else $('source').onchange()
+  cards()
+  const j=await getJSON('/job')
+  if(j.state==='running'){
+    busy=true
+    try{
+      if(j.action==='audition'){
+        if(draft)tab(false)
+        voiceBusy(j.mode,j.uid)
+        await watchVoice(j)
+      }else await watch('resume')
+    }catch(e){
+      task.textContent=e.message
+      if(j.action==='audition')voiceStatus('failed','进度不可用',e.message)
+    }finally{busy=false;voiceBusy()}
+  }else voiceBusy()
 }
 boot()
 

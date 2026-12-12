@@ -102,9 +102,26 @@ def run(folder, code, payload=None):
             for line in proc.stdout:
                 log.write(line)
                 tail = (tail + [line])[-10:]
-                if line.startswith(("加载", "生成", "重建", "渲染", "合成", "验证")):
+                if line.startswith("RVL_STEP "):
+                    job.update(step=job["step"] + 1, message=line[9:].strip())
+                elif line.startswith("RVL_RESULT "):
+                    job.update(results=json.loads(line[11:]))
+                elif line.startswith(("加载", "生成", "重建", "渲染", "合成", "验证")):
                     job.update(message=line.strip())
         if proc.wait():
+            if job.get("action") == "audition":
+                details = "".join(tail)
+                reason = next(
+                    (s.strip() for s in reversed(tail) if s.strip()),
+                    f"进程退出 {proc.returncode}",
+                )
+                if (
+                    "hipError" in details
+                    or "rocBLAS error" in details
+                    or "CUDA error" in details
+                ):
+                    reason = "GPU 推理异常，请检查 ROCm 状态。详见 process.log"
+                raise RuntimeError(reason)
             raise ValueError("".join(tail)[-1000:])
 
 
@@ -147,9 +164,17 @@ def update(message):
     job.update(message=message)
 
 
-def background(fn):
+def background(fn, action, payload):
     job.clear()
-    job.update(state="running", start=time.time(), message="准备中")
+    job.update(state="running", start=time.time(), message="准备中", action=action)
+    if action == "audition":
+        uid = payload.get("uid")
+        job.update(
+            mode="reuse" if uid else "four" if payload.get("all") else "one",
+            uid=uid,
+            step=0,
+            steps=3 if uid else 6,
+        )
 
     def worker():
         try:
@@ -236,6 +261,9 @@ def publish():
 
 
 def audition(q):
+    def stage(message):
+        print("RVL_STEP", message, flush=True)
+
     text = q["text"].strip()
     if not 1 <= len(text) <= 260:
         raise ValueError("试听稿应为 1–260 字")
@@ -246,11 +274,12 @@ def audition(q):
         if not desc.strip() or len(desc) > 1000:
             raise ValueError("请检查声音描述")
         styles = voices.PRESETS if q.get("all") else {q["style"]: desc}
-        items = voices.design(styles, update)
+        items = voices.design(styles, stage)
     texts = [(text, q.get("beat", ""), "dict" if q.get("dict") else "raw")]
     if not q.get("uid"):
         texts.append((voices.TECH if text != voices.TECH else voices.DEMO, "", "dict"))
-    voices.auditions(items, texts, update)
+    voices.auditions(items, texts, stage)
+    print("RVL_RESULT", json.dumps([p["id"] for p in items]), flush=True)
 
 
 @app.middleware("http")
@@ -399,7 +428,14 @@ def change(action: str, payload: dict):
 
             def task():
                 if action == "audition":
-                    audition(payload)
+                    # A native ROCm abort must not take down polling or the workbench.
+                    run(
+                        root,
+                        "import sys,json,app; app.audition(json.load(sys.stdin))",
+                        payload,
+                    )
+                    if not job.get("results"):
+                        raise RuntimeError("声音生成中断，未收到完成记录")
                 elif action == "export":
                     publish()
                     (versions / "editing.json").unlink(missing_ok=True)
@@ -407,7 +443,7 @@ def change(action: str, payload: dict):
                     rebuild(action == "full", payload.get("name"))
                     save(versions / "editing.json", stage.name)
 
-            background(task)
+            background(task, action, payload)
             async_job = True
             return {"started": True}
         else:

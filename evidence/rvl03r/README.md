@@ -54,3 +54,10 @@ Windows 11 build 26300，Radeon 8060S gfx1151，驱动 32.0.22032.6002，可见 
 | 发布意愿 | 保留新旧版本、候选标识和问题列表 | 待 Alex 明确认可，未通过前不进入 RVL04 |
 
 技术依据见 [AMD RDNA 3 ISA](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna3-shader-instruction-set-architecture-feb-2023_0.pdf#page=82) 与 [AMD Wave32 fragment layout](https://rocm-handbook.amd.com/projects/amd-rocm-optimization-guide/en/latest/compiler-builtins/rdna/rdna3-dense-wmma-builtins.html)。同编号模 16 的两条 Lane 接收相同的 A 行、B 列。输出行 i、列 j 属于 Lane 16×(i mod 2)+j。画面是数学模型，未声称单周期完成或实际性能收益。
+## Voice Studio 按钮与进度回归 · R13 / A11
+
+PRD Lite 2.2.0，复现版本 `fecbf641bbde953b9c007ee7e120d15b11e9fa3d`。旧界面点击前后 #one 均为 active、disabled=false、底色 rgb(80,226,197)。busy 仅拦截重复提交，页顶文字容易在滚动后消失。应在原位立即显示工作状态并锁定提交，持续显示真实阶段，失败后可重试。
+
+- PASS · 真实浏览器点击后出现加载图标与“生成中…”，锁定重复请求，刷新后继续跟踪。新增候选与四预设按六步显示，复用参考合成为三步。已完成步数决定进度条，每步耗时不等。实测[第 2 步](voice-progress.png)与[失败恢复](voice-failure.png)。
+- PASS · `python check_voice_progress.py` 使用本机 8771 工作台和已有试听文件，拦截并回放任务状态，覆盖防重复、刷新、失败重试、完成及试听。此项仅验收 UI。
+- FAIL · 本次 Windows 8060S 单个 M40、四预设及复用参考的 GPU 复测仍遇到 `torch.AcceleratorError: CUDA error: unspecified launch failure`。首次 rocBLAS 原生崩溃导致隔离测试服务退出，已改用现有子进程执行器。修复后 M40 约 55 秒在第 2 步报错，工作台仍可用，未生成新候选。独立 BF16、cumsum、矩阵乘法正常，串行诊断和同步检查未恢复模型推理。实际 GPU 根因未确定，未改变驱动或回退 CPU。复现时编辑 M40 描述、选择 B03、点击生成，查看本机 process.log。原有媒体与个人声音未改动。
