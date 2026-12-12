@@ -28,7 +28,7 @@ function artwork(t,b,scene){
   const glow=.5+.5*Math.sin(clock*4)
   const idx=scene.indexOf(b)
   const step=(t-b.start)/(b.end-b.start)
-  const phase=on(m)?Math.floor(dt(m)/8500)%16:-1
+  const phase=on(m)?Math.floor(dt(m)/10000)%16:on(a)&&!on(l)?Math.floor(dt(a)/11000)%16:-1
   let out=`<defs><pattern id="mesh" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M0 54V0H54" stroke="#203047" fill="none" stroke-width="2"/></pattern><radialGradient id="bg"><stop stop-color="#162840"/><stop offset="1" stop-color="#080f1f"/></radialGradient></defs>`
   out+=rect(0,0,1080,1920,'url(#bg)',0)+rect(0,0,1080,1920,'url(#mesh)',0,.36)
   out+=path("M92 142h17l13 -28 16 42 14 -26h24",mint,7)+label(198,149,'ROCm   /   VISUAL LAB',28,ink,'start')
@@ -42,7 +42,7 @@ function artwork(t,b,scene){
     out+=tile(x,492,17,c,on(a)?1:.5,j,phase)
     out+=label(x+135,816,j?'B':'A',42,c)
     out+=layers(a,on(a),path(`M${x-16} 519v-43h43 M${x+243} 778h43v-43`,c,7))
-    out+=path(`M${x+135} 840v76`,c,3,.4)
+    out+=path(`M${x+135} 840v76`,c,3,on(l)&&!on(w)?.4:0)
     for(let i=0;i<16;i++){
       const f=clamp((dt(l)/event(l).duration-i*.028)*1.75)
       const u=on(w)?1:f
@@ -57,7 +57,7 @@ function artwork(t,b,scene){
     const c=j?mint:blue
     const k=clamp(.05+(dt(w)/event(w).duration-i*.017)*2.2)
     const q=clamp((dt(m)/event(m).duration-i*.009)*1.4)
-    return rect(x,y+23,42,19,'#203550')+layers(w,on(w),rect(x,y+23,42*k,19,c,4,.5+.45*Math.cos(i*.4-clock*3)**2))
+    return rect(x,y+23,42,19,'#203550')+layers(w,on(w),rect(x,y+23,42*k,19,j?blue:mint,4,.5+.45*Math.cos(i*.4-clock*3)**2))
       +path(`M${x+21} ${y+44}L${mix(x+21,540,q)} ${mix(y+44,1192,q)}`,c,2,.45*(1-p(r)))
   })
   out+=layers(w,on(w),label(540,889,'WAVE  /  '+Math.round(32*p(w))+'   LANES',32,mint))
@@ -76,9 +76,9 @@ function artwork(t,b,scene){
       +label(0,0,'+',48)+label(76,0,'C',55,gold)+label(154,0,'=',48)+label(232,0,'D',55,gold))
   }
   out+=layers(r,on(r),group(540,1402,1,
-    label(-295,16,'+ C',49,gold)+path('M-209 0h65l-15 -14m15 14 -15 14',gold,5)
-    +tile(-95,-95,12,gold,.3+.7*p(r),false,phase)+label(206,16,'D',54,gold)))
-  out+=layers(z,on(z),group(813,1402,1,`<circle r="50" fill="none" stroke="${gold}" stroke-width="5"/>`+
+    label(mix(-350,-295,p(r)),16,'+ C',49,gold)+path('M-209 0h65l-15 -14m15 14 -15 14',gold,5)
+    +tile(-95,-95,12,gold,.3+.7*p(r),false,on(z)?-1:phase)+label(191,16,'D',54,gold)))
+  out+=layers(z,on(z),group(861,1402,1,`<circle r="50" fill="none" stroke="${gold}" stroke-width="5"/>`+
     path('M0 -32V0l23 11',gold,5)))
   return out
 }

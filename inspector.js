@@ -32,6 +32,10 @@ function install(t){
       if(b.subs.some(s=>s.id===id)){subId=id;panel();seek(subItem().start)}
     },msg.includes('待确认')?'':'bad')
   }
+  for(const v of allEvents()){
+    if(v.trigger>=0&&v.trigger<T.samples&&renderAt(v.trigger/R).states[v.id]!=='visible')
+      makeButton($('issues'),v.id+' 触发时未显示',()=>choose(v.id),'bad')
+  }
   previous=null;panel();draw();update()
 }
 function panel(){
@@ -53,7 +57,7 @@ function update(){
     previous=b
     $('beat').textContent=b.id+'　'+b.title
     $('text').textContent=b.text
-    $('spoken').textContent='B　'+b.variants.dict.spec.spoken_text
+    $('spoken').textContent='B　'+b.variants.dict.spec.spoken_text+'　'+b.variants.dict.spec.replacements.map(h=>h[1]+' → '+h[2]).join(' · ')
     $('ab').replaceChildren()
     for(const [v,title] of [['raw','A 原文'],['dict','B 词典']]){
       makeButton($('ab'),'▷ '+title,()=>{
@@ -95,6 +99,7 @@ $('verify').onclick=()=>{
   if(confirm('已听审该术语，确认在当前采样点开始？'))edit(focusId,{anchor:now()-owner().start,verified:true})
 }
 function edit(id,delta,commit=false){
+  if(commit&&JSON.stringify(D.o)!==JSON.stringify(O)){ $('progress').textContent='切换版本前请先保存时机调整';return }
   if(busy)return
   historyStack.push(structuredClone(O))
   const item=id===focusId?selected():subItem()
