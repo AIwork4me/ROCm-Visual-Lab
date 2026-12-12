@@ -60,10 +60,12 @@ def rewrite(text, terms):
         hits.append([m.start(), m[0], terms[m[0]]])
         return terms[m[0]]
 
-    return re.sub(r"(?<![A-Za-z0-9_])(?:" + pattern + r")(?![A-Za-z0-9_])", replace, text), hits
+    return re.sub(
+        r"(?<![A-Za-z0-9_])(?:" + pattern + r")(?![A-Za-z0-9_])", replace, text
+    ), hits
 
 
-def gpu_model():
+def gpu_model(revision=REV, report=AUDIO / "host.json"):
     os.environ["HF_HUB_OFFLINE"] = "1"
     from importlib.metadata import version
 
@@ -92,7 +94,7 @@ def gpu_model():
     print(info, flush=True)
     start = time.perf_counter()
     model = Qwen3TTSModel.from_pretrained(
-        str(Path(os.environ.get("RVL_MODELS", ".models"), REV).resolve()),
+        str(Path(os.environ.get("RVL_MODELS", ".models"), revision).resolve()),
         device_map="cuda:0",
         dtype=torch.bfloat16,
         attn_implementation="sdpa",
@@ -104,7 +106,8 @@ def gpu_model():
         speakers=model.get_supported_speakers(),
         languages=model.get_supported_languages(),
     )
-    save(AUDIO / "host.json", info)
+    info["revision"] = revision
+    save(report, info)
     return model
 
 
@@ -155,7 +158,11 @@ def generate(items, variants=("dict", "raw"), force=None):
             print(name, spoken, flush=True)
             wavs, sr = model.generate_custom_voice(text=spoken, **VOICE)
             samples = soxr.resample(wavs[0], sr, RATE)
-            if not np.isfinite(samples).all() or np.std(samples) < 0.001 or len(samples) > 23 * RATE:
+            if (
+                not np.isfinite(samples).all()
+                or np.std(samples) < 0.001
+                or len(samples) > 23 * RATE
+            ):
                 raise ValueError("Invalid synthesis " + name)
             tmp = AUDIO / "next.tmp"
             sf.write(tmp, samples, RATE, format="WAV", subtype="PCM_16")
@@ -183,6 +190,8 @@ def generate(items, variants=("dict", "raw"), force=None):
 
 if __name__ == "__main__":
     md = Path("episode.md").read_text("utf8")
-    smoke = {"S06." + b: t for b, t in re.findall(r"### (B\d+)：.*\n#### 旁白\n(.+)", md)}
+    smoke = {
+        "S06." + b: t for b, t in re.findall(r"### (B\d+)：.*\n#### 旁白\n(.+)", md)
+    }
     smoke["probe"] = "在 AMD 的 RX 7900 XTX 上，用 ROCm 让 GPU 执行 GEMM。"
     generate(smoke)
