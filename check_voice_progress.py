@@ -40,10 +40,12 @@ with sync_playwright() as pw:
     page.click("#voices")
     wait("$('voiceBar').value===1 && $('one').disabled")
     assert page.input_value("#desc") == "M40 交互测试"
-    job.update(state="failed", message="测试失败提示")
+    job.update(state="failed", message="测试失败提示", gpu_error=True)
     wait(
         "!busy && !$('one').disabled && $('voiceNote').textContent.includes('测试失败提示')"
     )
+    assert "可重新生成" not in page.inner_text("#voiceNote")
+    assert "可重试" not in page.inner_text("#task")
     page.click("#one")
     wait("busy && $('one').disabled && $('voiceBar').position===-1")
     job.update(step=6, elapsed=183, message="合成第二段")

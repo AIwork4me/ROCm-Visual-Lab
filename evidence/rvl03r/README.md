@@ -61,3 +61,25 @@ PRD Lite 2.2.0，复现版本 `fecbf641bbde953b9c007ee7e120d15b11e9fa3d`。旧�
 - PASS · 真实浏览器点击后出现加载图标与“生成中…”，锁定重复请求，刷新后继续跟踪。新增候选与四预设按六步显示，复用参考合成为三步。已完成步数决定进度条，每步耗时不等。实测[第 2 步](voice-progress.png)与[失败恢复](voice-failure.png)。
 - PASS · `python check_voice_progress.py` 使用本机 8771 工作台和已有试听文件，拦截并回放任务状态，覆盖防重复、刷新、失败重试、完成及试听。此项仅验收 UI。
 - FAIL · 本次 Windows 8060S 单个 M40、四预设及复用参考的 GPU 复测仍遇到 `torch.AcceleratorError: CUDA error: unspecified launch failure`。首次 rocBLAS 原生崩溃导致隔离测试服务退出，已改用现有子进程执行器。修复后 M40 约 55 秒在第 2 步报错，工作台仍可用，未生成新候选。独立 BF16、cumsum、矩阵乘法正常，串行诊断和同步检查未恢复模型推理。实际 GPU 根因未确定，未改变驱动或回退 CPU。复现时编辑 M40 描述、选择 B03、点击生成，查看本机 process.log。原有媒体与个人声音未改动。
+
+## M40 第 2 步故障复现 · R02/R13 · A02/A11
+
+基线 046321557b896f10ae71c5b1020a1c4868954664，PRD Lite 2.2.0。M40 编辑描述，选择 B03，点「生成新候选」。预期一条参考和两条不同文本的 Base WAV。实测 105.2 秒失败。
+
+Windows 11 26300，8060S gfx1151，驱动 32.0.22032.6002，torch 2.14.0+rocm10.2.0，HIP 7.17.26434。逐算子同步时第 146 次操作把 1×143 的 int64 掩码转为 float32，耗时 10.64 秒。第 147 次操作 cumsum 报 unspecified launch failure。只对已有 float32 张量累加通过，单独执行 int64 掩码的 float() 后同步，无需加载模型也复现故障。原有 BF16 矩阵和 SDPA 检查漏掉了该路径。系统记录非正常重启，重启后原代码通过第 2 步。无法从这些记录确定底层驱动或硬件故障原因。
+
+最小修复范围是仅在受影响的 Windows 软件栈上改用等价的二值掩码传给官方 RoPE 函数，检查结果和故障提示，保留 GPU 推理、模型文件、语音参数与既有候选。
+
+### 修复版复验
+
+- PASS · 在锁定的 Windows gfx1151、torch 2.14.0+rocm10.2.0、qwen-tts 0.1.1 上，模型加载前校验二值掩码转换与累加。仅适配当前实例的 RoPE 输入。使用官方 API、GPU BF16 和 SDPA，无 CPU 推理，无驱动变更。子进程的 GPU 错误即使被退出信息淹没也能识别，界面不再建议立即重试。
+- PASS · 在项目环境运行 `python check_voice_gpu.py`。测试在旧代码拦截到直接转换，修复后真实 GPU 单条与四条左补齐掩码均通过，位置与偏移量与官方参考计算完全相同。进程失败测试使用合成日志，`python check_voice_progress.py` 使用回放状态确认故障提示、防重复、刷新和播放。
+- PASS · 重启后在隔离库对照运行旧版 120.0 秒。修复版在 M40 预设后追加“像在白板前讲解，语气轻松。”，选 S06.B03、开启术语优化、生成中刷新。实测六步耗时合计 80.9 秒，[完成截图](m40-finished.png)。两次使用独立随机种子，无法推断性能提升。没有复用缓存。以下文件在本机 `.tools/voice-test/dcb603f3fada63b4/`，48 kHz 单声道 PCM16，FFmpeg 完整解码、采样数、非静音、哈希与 Chromium 播放至 ended 通过。模型 revision 与仓库 studio.py 的 MODELS 相同。
+
+| 文件 | 内容 | 音长 / 秒 | 合成 / 秒 | SHA256 |
+|---|---|---:|---:|---|
+| reference.wav | VoiceDesign | 6.80 | 23.35 | f9ef78b975edb0d0c3ef66c101d242a0fe86b5738a5004d81b54c1aaa460ae51 |
+| cc22b3f14638.wav | Base B03 | 4.80 | 12.11 | d796501024c81ce9680bc082ee48a649a5d7e2b08fd8b698545d5d29b5d0264d |
+| 159550c9bcd4.wav | Base 技术稿 | 11.20 | 24.72 | 57b3ea5cdae0f3dfe2aa8e0a02dbe0c6a759df0c54f8a7ec33649075b1fafdcf |
+
+PENDING_HUMAN · 音色与发音。NOT_RUN · 再次诱发系统级故障、其他 GPU、本次补丁的四声音整批合成与成片重渲染。未修改已选声音或现有成片。系统重启后旧版也能完成，无法证明仅靠代码可以恢复异常的 GPU 运行状态。

@@ -88,8 +88,9 @@ async function watchVoice(first){
     }
     if(j.action!=='audition'||j.start!==first.start)throw Error('任务状态已改变，请刷新查看候选。')
     if(j.state==='failed'){
-      voiceStatus('failed',j.step?'第 '+j.step+' 步生成失败':'生成失败',j.message.replace(/^ValueError: /,'')+' · 可重新生成',j)
-      task.textContent='声音生成失败 · 可重试'
+      const note=j.message.replace(/^ValueError: /,'')+(j.gpu_error?'':' · 可重新生成')
+      voiceStatus('failed',j.step?'第 '+j.step+' 步生成失败':'生成失败',note,j)
+      task.textContent=j.gpu_error?'声音生成失败 · 请先恢复 GPU':'声音生成失败 · 可重试'
       return
     }
     if(j.state==='done')break

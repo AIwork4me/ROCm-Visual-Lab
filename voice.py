@@ -75,6 +75,21 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
     if not torch.version.hip or not torch.cuda.is_available():
         raise RuntimeError("ROCm unavailable, no CPU fallback")
     props = torch.cuda.get_device_properties(0)
+    binary_rope = (
+        platform.system() == "Windows"
+        and props.gcnArchName.split(":")[0] == "gfx1151"
+        and torch.__version__ == "2.14.0+rocm10.2.0"
+        and version("qwen-tts") == "0.1.1"
+    )
+    if binary_rope:
+        # Exercise the actual mask conversion and scan before loading weights.
+        try:
+            mask = torch.ones((1, 143), device="cuda:0", dtype=torch.long)
+            positions = mask.ne(0).float().cumsum(-1)
+            if positions.tolist()[0] != list(range(1, 144)):
+                raise RuntimeError("incorrect positions")
+        except RuntimeError as exc:
+            raise RuntimeError("GPU RoPE self-test failed") from exc
     x = torch.ones((1, 2, 64, 64), device="cuda:0", dtype=torch.bfloat16)
 
     def check_device():
@@ -102,6 +117,7 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
         "memory": props.total_memory,
         "sdpa": str(y.dtype),
         "matmul": mean,
+        "binary_rope": binary_rope,
     }
     print(info, flush=True)
     start = time.perf_counter()
@@ -112,6 +128,19 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
         attn_implementation="sdpa",
     )
     assert all(p.is_cuda for p in model.model.parameters())
+    if binary_rope:
+        # Qwen's 0/1 mask is long. Avoid the failing HIP long -> float copy
+        # only at RoPE entry. Keep Qwen's positions, deltas and SDPA unchanged.
+        from weakref import WeakMethod
+
+        talker = model.model.talker
+        # Do not keep VoiceDesign weights alive when loading Base.
+        original = WeakMethod(talker.get_rope_index)
+
+        def rope_index(attention_mask):
+            return original()(attention_mask.ne(0))
+
+        talker.get_rope_index = rope_index
     info.update(
         load_s=time.perf_counter() - start,
         device=str(model.device),

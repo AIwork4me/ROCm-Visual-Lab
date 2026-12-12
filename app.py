@@ -98,10 +98,22 @@ def run(folder, code, payload=None):
         proc.stdin.write(json.dumps(payload))
         proc.stdin.close()
         tail = []
+        gpu_error = False
+        gpu_markers = (
+            "hipError",
+            "rocBLAS error",
+            "CUDA error",
+            "HIP error",
+            "GPU BF16 matmul",
+            "GPU SDPA self-test",
+            "GPU RoPE self-test",
+        )
         with (folder / "process.log").open("a", encoding="utf8") as log:
             for line in proc.stdout:
                 log.write(line)
                 tail = (tail + [line])[-10:]
+                # HIP cleanup can bury the first error well beyond the tail.
+                gpu_error = gpu_error or any(marker in line for marker in gpu_markers)
                 if line.startswith("RVL_STEP "):
                     job.update(step=job["step"] + 1, message=line[9:].strip())
                 elif line.startswith("RVL_RESULT "):
@@ -109,18 +121,16 @@ def run(folder, code, payload=None):
                 elif line.startswith(("加载", "生成", "重建", "渲染", "合成", "验证")):
                     job.update(message=line.strip())
         if proc.wait():
+            if gpu_error:
+                job.update(gpu_error=True)
+                raise RuntimeError(
+                    "ROCm GPU 计算失败。请查看 process.log。若反复失败，请保存工作后重启 Windows。"
+                )
             if job.get("action") == "audition":
-                details = "".join(tail)
                 reason = next(
                     (s.strip() for s in reversed(tail) if s.strip()),
                     f"进程退出 {proc.returncode}",
                 )
-                if (
-                    "hipError" in details
-                    or "rocBLAS error" in details
-                    or "CUDA error" in details
-                ):
-                    reason = "GPU 推理异常，请检查 ROCm 状态。详见 process.log"
                 raise RuntimeError(reason)
             raise ValueError("".join(tail)[-1000:])
 
