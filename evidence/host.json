@@ -1,0 +1,39 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13",
+  "torch": "2.14.0+rocm10.2.0",
+  "hip": "7.17.26434",
+  "rocm": "10.2.0",
+  "qwen": "0.1.1",
+  "gpu": "AMD Radeon(TM) 8060S Graphics",
+  "arch": "gfx1151",
+  "memory": 106213015552,
+  "sdpa": "torch.bfloat16",
+  "matmul": 64.0,
+  "load_s": 13.828426699968986,
+  "device": "cuda:0",
+  "speakers": [
+    "aiden",
+    "dylan",
+    "eric",
+    "ono_anna",
+    "ryan",
+    "serena",
+    "sohee",
+    "uncle_fu",
+    "vivian"
+  ],
+  "languages": [
+    "auto",
+    "chinese",
+    "english",
+    "french",
+    "german",
+    "italian",
+    "japanese",
+    "korean",
+    "portuguese",
+    "russian",
+    "spanish"
+  ]
+}

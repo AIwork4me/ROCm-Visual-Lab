@@ -1,0 +1,12 @@
+{
+  "RX 7900 XTX": "R X 七千九百 X T X",
+  "AMD": "A M D",
+  "ROCm": "rock em",
+  "GPU": "G P U",
+  "GEMM": "gem",
+  "WMMA": "W M M A",
+  "Wave32": "wave 三十二",
+  "Wavefront": "wave front",
+  "BF16": "B F 十六",
+  "FP32": "F P 三十二"
+}

@@ -1,0 +1,213 @@
+{
+  "streams": [
+    {
+      "index": 0,
+      "codec_name": "h264",
+      "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "profile": "High",
+      "codec_type": "video",
+      "codec_tag_string": "avc1",
+      "codec_tag": "0x31637661",
+      "mime_codec_string": "avc1.640028",
+      "width": 1080,
+      "height": 1920,
+      "coded_width": 1080,
+      "coded_height": 1920,
+      "has_b_frames": 2,
+      "pix_fmt": "yuv420p",
+      "level": 40,
+      "chroma_location": "left",
+      "field_order": "progressive",
+      "is_avc": "true",
+      "nal_length_size": "4",
+      "id": "0x1",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "time_base": "1/15360",
+      "start_pts": 0,
+      "start_time": "0.000000",
+      "duration_ts": 439296,
+      "duration": "28.600000",
+      "bit_rate": "528679",
+      "bits_per_raw_sample": "8",
+      "nb_frames": "858",
+      "extradata_size": 46,
+      "disposition": {
+        "default": 1,
+        "dub": 0,
+        "original": 0,
+        "comment": 0,
+        "lyrics": 0,
+        "karaoke": 0,
+        "forced": 0,
+        "hearing_impaired": 0,
+        "visual_impaired": 0,
+        "clean_effects": 0,
+        "attached_pic": 0,
+        "timed_thumbnails": 0,
+        "non_diegetic": 0,
+        "captions": 0,
+        "descriptions": 0,
+        "metadata": 0,
+        "dependent": 0,
+        "still_image": 0,
+        "multilayer": 0
+      },
+      "tags": {
+        "language": "und",
+        "handler_name": "VideoHandler",
+        "encoder": "Lavc62.28.100 libx264"
+      }
+    },
+    {
+      "index": 1,
+      "codec_name": "aac",
+      "codec_long_name": "AAC (Advanced Audio Coding)",
+      "profile": "LC",
+      "codec_type": "audio",
+      "codec_tag_string": "mp4a",
+      "codec_tag": "0x6134706d",
+      "mime_codec_string": "mp4a.40.2",
+      "sample_fmt": "fltp",
+      "sample_rate": "48000",
+      "channels": 1,
+      "channel_layout": "mono",
+      "bits_per_sample": 0,
+      "initial_padding": 0,
+      "id": "0x2",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "time_base": "1/48000",
+      "start_pts": 0,
+      "start_time": "0.000000",
+      "duration_ts": 1372800,
+      "duration": "28.600000",
+      "bit_rate": "178128",
+      "nb_frames": "1342",
+      "extradata_size": 5,
+      "disposition": {
+        "default": 1,
+        "dub": 0,
+        "original": 0,
+        "comment": 0,
+        "lyrics": 0,
+        "karaoke": 0,
+        "forced": 0,
+        "hearing_impaired": 0,
+        "visual_impaired": 0,
+        "clean_effects": 0,
+        "attached_pic": 0,
+        "timed_thumbnails": 0,
+        "non_diegetic": 0,
+        "captions": 0,
+        "descriptions": 0,
+        "metadata": 0,
+        "dependent": 0,
+        "still_image": 0,
+        "multilayer": 0
+      },
+      "tags": {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    }
+  ],
+  "loudness": "Integrated loudness:\n    I:         -16.1 LUFS\n    Threshold: -26.4 LUFS\n\n  Loudness range:\n    LRA:         3.3 LU\n    Threshold: -36.9 LUFS\n    LRA low:   -18.7 LUFS\n    LRA high:  -15.4 LUFS\n\n  True peak:\n    Peak:       -1.9 dBFS\n[out#0/null @ 0000023aff38c9c0] video:355KiB audio:2682KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\nframe=  858 fps=0.0 q=-0.0 Lsize=N/A time=00:00:28.60 bitrate=N/A speed=46.3x elapsed=0:00:00.61    \n",
+  "blackdetect": 0,
+  "correlation": 0.999010952177032,
+  "frame_and_subtitle_rgb_mae": {
+    "0": [
+      1.249,
+      1.456
+    ],
+    "31": [
+      1.244,
+      1.453
+    ],
+    "32": [
+      1.388,
+      1.453
+    ],
+    "44": [
+      1.383,
+      1.453
+    ],
+    "135": [
+      1.407,
+      1.453
+    ],
+    "136": [
+      1.42,
+      1.453
+    ],
+    "148": [
+      1.461,
+      1.453
+    ],
+    "204": [
+      1.524,
+      2.016
+    ],
+    "205": [
+      1.526,
+      2.016
+    ],
+    "217": [
+      1.551,
+      2.013
+    ],
+    "329": [
+      1.452,
+      1.804
+    ],
+    "330": [
+      1.469,
+      1.804
+    ],
+    "342": [
+      1.468,
+      1.804
+    ],
+    "443": [
+      1.492,
+      1.917
+    ],
+    "444": [
+      1.573,
+      1.917
+    ],
+    "456": [
+      1.662,
+      1.908
+    ],
+    "643": [
+      1.659,
+      0.968
+    ],
+    "644": [
+      1.688,
+      0.969
+    ],
+    "656": [
+      1.721,
+      0.969
+    ],
+    "727": [
+      1.803,
+      1.109
+    ],
+    "728": [
+      1.796,
+      1.109
+    ],
+    "740": [
+      1.815,
+      1.108
+    ],
+    "857": [
+      1.806,
+      1.003
+    ]
+  },
+  "review": "PENDING_HUMAN"
+}

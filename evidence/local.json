@@ -1,0 +1,43 @@
+{
+  "before": {
+    "S06.B01.dict": "ec0c622f294bb2dfa89407409e3535555354c4d9ed8ec67982e8f17c97865307",
+    "S06.B02.dict": "2ab9974e0c1a0d8fedceae63cab24355b9e2296b7d2553e215117fe4f974b1b4",
+    "S06.B03.dict": "106310c0bc479bc5a4949f4335a6637d13e9fd535db90d4b2a7c010e74052ea3",
+    "S06.B04.dict": "e3466916cbf81a32af9cb59e850cb302b97b606870811f27fd0382050dc754c7",
+    "probe.dict": "ba52e2d7ff035641d79207cd50bb601c4024d998722981f780ff9db8df2b8c42",
+    "S06.B01.raw": "17ccc62c7f286eeab19cccb99617e7f39cd88c4bddeec89ebb5cd5060d1bd751",
+    "S06.B02.raw": "d656c80007093713c3ff8e694b57e14847d4a84eb503d27301005a0683260bed",
+    "S06.B03.raw": "afc3e0f34d05c3bca8a7758ee493e7aff9257bb795a1c157ded977080d2bf870",
+    "S06.B04.raw": "3b1ccdd243a6ffae7ce6014d5770790fc79d8a6860cdc2d272991528c52a2c51",
+    "probe.raw": "a36c1de39fec641acbf3b89933b64d99e5b5d1a406b5f13083479edc4f542592"
+  },
+  "after": {
+    "S06.B01.dict": "80f561ba29bc55183593debc0f7d4330431c112921dd106a420e7686de2c8097",
+    "S06.B02.dict": "2ab9974e0c1a0d8fedceae63cab24355b9e2296b7d2553e215117fe4f974b1b4",
+    "S06.B03.dict": "106310c0bc479bc5a4949f4335a6637d13e9fd535db90d4b2a7c010e74052ea3",
+    "S06.B04.dict": "e3466916cbf81a32af9cb59e850cb302b97b606870811f27fd0382050dc754c7",
+    "probe.dict": "ba52e2d7ff035641d79207cd50bb601c4024d998722981f780ff9db8df2b8c42",
+    "S06.B01.raw": "17ccc62c7f286eeab19cccb99617e7f39cd88c4bddeec89ebb5cd5060d1bd751",
+    "S06.B02.raw": "d656c80007093713c3ff8e694b57e14847d4a84eb503d27301005a0683260bed",
+    "S06.B03.raw": "afc3e0f34d05c3bca8a7758ee493e7aff9257bb795a1c157ded977080d2bf870",
+    "S06.B04.raw": "3b1ccdd243a6ffae7ce6014d5770790fc79d8a6860cdc2d272991528c52a2c51",
+    "probe.raw": "a36c1de39fec641acbf3b89933b64d99e5b5d1a406b5f13083479edc4f542592"
+  },
+  "changed": [
+    "S06.B01.dict"
+  ],
+  "cache_s": 0.15848069998901337,
+  "regenerate_s": 98.02908359997673,
+  "issues": [
+    "S06.B01.E01 调整已过期，请重审",
+    "S06.B01.E01 语义待确认",
+    "S06.B01.E02 调整已过期，请重审",
+    "S06.B01.E02 语义待确认",
+    "S06.B02.E01 语义待确认",
+    "S06.B02.E02 语义待确认",
+    "S06.B03.E01 语义待确认",
+    "S06.B04.E01 语义待确认",
+    "S06.B04.E02 语义待确认"
+  ],
+  "new_samples": 1438400
+}

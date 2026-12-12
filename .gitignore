@@ -1,0 +1,14 @@
+.venv/
+.tools/
+.models/
+__pycache__/
+audio/
+output/
+scenes/
+*.tmp
+*.lock
+build.json
+timeline.json
+overrides.json
+*.log
+.ruff_cache/
