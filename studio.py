@@ -49,8 +49,8 @@ def model(kind):
 
 def record(path, samples, sr, spec, elapsed):
     import numpy as np
-    import soxr
     import soundfile as sf
+    import soxr
     import torch
 
     samples = soxr.resample(samples, sr, RATE)
@@ -88,17 +88,17 @@ def record(path, samples, sr, spec, elapsed):
         raise ValueError("PCM 长度改变")
     tmp.unlink()
     print(path, n / RATE, elapsed, flush=True)
-    return dict(
-        path=path.as_posix(),
-        sha=sha(path),
-        spec=spec,
-        samples=n,
-        seconds=n / RATE,
-        source_rate=sr,
-        elapsed=elapsed,
-        peak_allocated=torch.cuda.max_memory_allocated(),
-        review="PENDING_HUMAN",
-    )
+    return {
+        "path": path.as_posix(),
+        "sha": sha(path),
+        "spec": spec,
+        "samples": n,
+        "seconds": n / RATE,
+        "source_rate": sr,
+        "elapsed": elapsed,
+        "peak_allocated": torch.cuda.max_memory_allocated(),
+        "review": "PENDING_HUMAN",
+    }
 
 
 def profile(uid):
@@ -124,28 +124,34 @@ def design(descriptions, progress=print):
         instruct=list(descriptions.values()),
         **PARAMS,
     )
+    m.check_device()
     elapsed = time.perf_counter() - start
     profiles = []
     for (style, desc), wav in zip(descriptions.items(), wavs, strict=True):
         uid = secrets.token_hex(8)
         folder = HOME / uid
         folder.mkdir()
-        spec = dict(text=REFERENCE, params=PARAMS, seed=seed, batch=list(descriptions))
+        spec = {
+            "text": REFERENCE,
+            "params": PARAMS,
+            "seed": seed,
+            "batch": list(descriptions),
+        }
         ref = record(folder / "reference.wav", wav, sr, spec, elapsed)
-        p = dict(
-            id=uid,
-            revision=time.time_ns() // 1000,
-            style=style,
-            description=desc,
-            ref_text=REFERENCE,
-            reference=ref,
-            backend="Qwen3-TTS-12Hz-1.7B-VoiceDesign+Base",
-            models=MODELS,
-            params=PARAMS,
-            language=PARAMS["language"],
-            samples=[],
-            status="PENDING_HUMAN",
-        )
+        p = {
+            "id": uid,
+            "revision": time.time_ns() // 1000,
+            "style": style,
+            "description": desc,
+            "ref_text": REFERENCE,
+            "reference": ref,
+            "backend": "Qwen3-TTS-12Hz-1.7B-VoiceDesign+Base",
+            "models": MODELS,
+            "params": PARAMS,
+            "language": PARAMS["language"],
+            "samples": [],
+            "status": "PENDING_HUMAN",
+        }
         save(folder / "candidate.json", p)
         profiles.append(p)
     return profiles
@@ -162,19 +168,19 @@ def prompt(m, p):
 
 def spec(p, text, key="", variant="dict"):
     spoken, hits = rewrite(text, terms(key) if variant == "dict" else {})
-    return dict(
-        display_text=text,
-        spoken_text=spoken,
-        replacements=hits,
-        variant=variant,
-        profile=p["id"],
-        revision=p["revision"],
-        ref_sha=p["reference"]["sha"],
-        ref_text=p["ref_text"],
-        models=p["models"],
-        params=p["params"],
-        dictionary_version=digest(hits),
-    )
+    return {
+        "display_text": text,
+        "spoken_text": spoken,
+        "replacements": hits,
+        "variant": variant,
+        "profile": p["id"],
+        "revision": p["revision"],
+        "ref_sha": p["reference"]["sha"],
+        "ref_text": p["ref_text"],
+        "models": p["models"],
+        "params": p["params"],
+        "dictionary_version": digest(hits),
+    }
 
 
 def synth(m, prompts, specs):
@@ -188,6 +194,7 @@ def synth(m, prompts, specs):
         voice_clone_prompt=prompts,
         **specs[0]["params"],
     )
+    m.check_device()
     elapsed = time.perf_counter() - start
     for s in specs:
         s.update(seed=seed, batch_size=len(specs))
@@ -234,8 +241,15 @@ def produce(p, beats, force=None):
     if not pending:
         return
     print("加载 Base · 共", len(pending), "条", flush=True)
-    m = model("Base")
-    condition = prompt(m, p)
+    # The dedicated worker runs in a version folder. Initialize HIP and
+    # the tokenizer in the same project context as the Voice Studio audition.
+    folder = Path.cwd()
+    try:
+        os.chdir(Path(__file__).resolve().parent)
+        m = model("Base")
+        condition = prompt(m, p)
+    finally:
+        os.chdir(folder)
     for i in range(0, len(pending), 4):
         keys = list(pending)[i : i + 4]
         specs = [pending[k] for k in keys]

@@ -1,102 +1,180 @@
-/* Trusted S06 artwork. Scene-local clock. Every frame rebuilt from input. */
-const ink='#f1f6ff', dim='#91a6c2', blue='#639fff', mint='#47e3d1', red='#ff525c', gold='#ffcd64'
+(()=>{
+// S06 • RDNA 3, Wave32. Operand rows/columns and interleaved outputs follow AMD ISA.
+const ink='#f5f6ff',dim='#aec0d8',blue='#72afff',mint='#52edcd',red='#ff6c66',gold='#ffce64'
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const clamp=x=>Math.max(0,Math.min(1,x))
-const ease=x=>clamp(x)**2*(3-2*clamp(x))
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>clamp(x)**2*(3-2*clamp(x))
 const mix=(a,b,t)=>a+(b-a)*t
-const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const rect=(x,y,w,h,c,r=6,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`
-const path=(d,c,w=3,o=1)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" opacity="${o}" stroke-linecap="round"/>`
-const label=(x,y,t,size,c=ink,a='middle',weight=700)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" font-weight="${weight}" fill="${c}">${esc(t)}</text>`
-const group=(x,y,s,inner,o=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}">${inner}</g>`
-const layers=(action,on,svg)=>`<g data-object="${action}" opacity="${on?1:0}">${svg}</g>`
-function tile(x,y,step,c,light,axis,phase){
-  return group(x,y,1,seq(256,i=>{
-    const a=i%16,b=i>>4,hot=(axis?a:b)===phase
-    return rect(a*step,b*step,step-2,step-2,hot?ink:c,2,hot?1:(.25+.65*((a*3+b*7)%13)/12)*light)
-  }))
+const path=(d,c,w=3,o=1)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`
+const label=(x,y,t,s,c=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${c}">${esc(t)}</text>`
+const obj=(action,svg)=>`<g data-object="${action}" opacity="1">${svg}</g>`
+const pill=(x,y,w,t,c,size=44)=>rect(x-w/2,y-53,w,106,c,24)+label(x,y+size*.35,t,size,'#0b1524')
+const colors=[blue,mint,red,gold]
+function pair(x,y,s){
+  return rect(x,y,s,s/2,blue,3)+rect(x,y+s*.52,s,s/2,mint,3)
 }
-function artwork(t,b,scene){
-  const events=scene.flatMap(v=>v.events)
-  const event=k=>events.find(v=>v.action===k)
-  const dt=k=>t-event(k).trigger
-  const p=k=>ease(dt(k)/event(k).duration)
-  const on=k=>dt(k)>=0
-  const a='matrix.highlight',l='fragment.load',w='wave.expand',g='wave.group'
-  const m='matrix_core.activate',r='result.accumulate',z='clock.warn'
-  const clock=(t-b.sceneStart)/48000
-  const glow=.5+.5*Math.sin(clock*4)
-  const idx=scene.indexOf(b)
-  const step=(t-b.start)/(b.end-b.start)
-  const phase=on(m)?Math.floor(dt(m)/10000)%16:on(a)&&!on(l)?Math.floor(dt(a)/11000)%16:-1
-  let out=`<defs><pattern id="mesh" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M0 54V0H54" stroke="#203047" fill="none" stroke-width="2"/></pattern><radialGradient id="bg"><stop stop-color="#162840"/><stop offset="1" stop-color="#080f1f"/></radialGradient></defs>`
-  out+=rect(0,0,1080,1920,'url(#bg)',0)+rect(0,0,1080,1920,'url(#mesh)',0,.36)
-  out+=path("M92 142h17l13 -28 16 42 14 -26h24",mint,7)+label(198,149,'ROCm   /   VISUAL LAB',28,ink,'start')
-  out+=label(988,149,'RDNA 3    •    06',28,dim,'end')
-  out+=label(90,265,'WMMA 到底是怎么工作的？',65,ink,'start')
-  out+=seq(4,i=>rect(92+226*i,316,214,7,'#2c415c')+rect(92+226*i,316,214*(i<idx?1:i===idx?step:0),7,[blue,mint,red,gold][i]))
-  out+=label(92,404,'0'+(idx+1)+'    /    '+b.title,42,[blue,mint,red,gold][idx],'start')
-  out+=label(978,402,['BF16','Wave32','16 × 16 × 16','FP32'][idx],38,dim,'end')
-  for(let j=0;j<2;j++){
-    const x=j?624:187,c=j?mint:blue
-    out+=tile(x,492,17,c,on(a)?1:.5,j,phase)
-    out+=label(x+135,816,j?'B':'A',42,c)
-    out+=layers(a,on(a),path(`M${x-16} 519v-43h43 M${x+243} 778h43v-43`,c,7))
-    out+=path(`M${x+135} 840v76`,c,3,on(l)&&!on(w)?.4:0)
-    for(let i=0;i<16;i++){
-      const f=clamp((dt(l)/event(l).duration-i*.028)*1.75)
-      const u=on(w)?1:f
-      const ex=156+i*48,ey=937+j*55
-      out+=layers(l,on(l),rect(mix(x+i*17,ex,ease(u)),mix(738,ey,ease(u)),mix(14,42,u),mix(14,20,u),c,5,.85))
+function illustration(n,b,beats){
+  const index=beats.indexOf(b), accent=colors[index]
+  const events=beats.flatMap(x=>x.events)
+  const event=id=>events.find(e=>e.action===id)
+  const [a,l,w,g,m,r,z]=['matrix.highlight','fragment.load','wave.expand','wave.group','matrix_core.activate','result.accumulate','clock.warn']
+  const on=k=>n>=event(k).trigger
+  const p=k=>ease((n-event(k).trigger)/event(k).duration)
+  const phase=(from,to)=>clamp((n-from)/Math.max(1,to-from))
+  const step=phase(b.start,b.end)
+  const first=beats[0],second=beats[1],third=beats[2],last=beats[3]
+  let s=`<defs><radialGradient id="wash"><stop stop-color="#182f49"/><stop offset="1" stop-color="#091323"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#394d67"/></pattern></defs>`
+  s+=rect(0,0,1080,1920,'url(#wash)')+rect(0,0,1080,1920,'url(#dots)',0,.36)
+  s+=label(516,175,'RDNA 3    /    WAVE32     •     数学示意',40,dim)
+  s+=label(516,285,['一格结果怎么算？','谁拿到同一份数据？','32 个线程，一起算','结果怎样拼回来？'][index],72)
+  s+=seq(4,i=>rect(102+210*i,344,196,9,'#304660')+rect(102+210*i,344,196*(i<index?1:i===index?step:0),9,colors[i]))
+  // Row 0 of A and column 0 of B remain the visual thread throughout.
+  if(!on(m)){
+    const expand=ease(phase(first.start+(first.voiceEnd-first.start)*.44,event(l).trigger))
+    const zoom=on(w)?p(w):0
+    for(let j=0;j<2;j++){
+      const x=j?573:131,c=j?mint:blue
+      const top=mix(532,516,zoom),size=mix(310,292,zoom)
+      s+=label(x+size/2,top-48,j?'B  ·  第 0 列':'A  ·  第 0 行',46,c)
+      if(expand<.96){
+        s+=seq(4,i=>{
+          const active=(j?i%2:i>>1)===0
+          const pos=i%2,row=i>>1,d=mix(167,64,expand)
+          return rect(x+pos*d,top+row*d,d-10,d-10,c,16,active&&on(a)?1:.23)+
+            (expand<.4?label(x+pos*d+d/2-4,top+(row+.64)*d,(j?[3,1,4,2]:[1,2,0,3])[i],72,active&&on(a)?'#081629':ink):'')
+        })
+      }
+      if(expand>.08){
+        const d=size/16
+        s+=seq(256,i=>{
+          const hot=(j?i%16:i>>4)===0
+          return rect(x+i%16*d,top+(i>>4)*d,d-2,d-2,c,2,(hot?1:.25)*expand)
+        })
+      }
+      if(on(a))s+=obj(a,path(j?`M${x-10} ${top-10}v${size+20}`:`M${x-10} ${top-10}h${size+20}`,ink,7))
+    }
+    if(!on(l)){
+      s+=label(516,1015,expand<.5?'2 × 2  小例子':'16 × 16 × 16  指令形状',53,ink)
+      if(!on(a))s+=label(516,1210,'取第一行和第一列',48,dim)
+      if(on(a)){
+        s+=pill(516,1200,448,'BF16 输入',blue,52)
+        s+=label(516,1360,expand<.5?'取一行，配一列':'每行、每列各 16 个数',46,dim)
+      }
+    }else{
+      const load=p(l)
+      const u=phase(event(w).trigger,event(g).trigger)
+      const lanes=on(w)?Math.floor(15*ease(u*1.12)):0
+      let stream=''
+      for(let j=0;j<2;j++){
+        for(let h=0;h<2;h++)stream+=seq(16,i=>{
+          const t=ease(load*1.6-i*.035)
+          const x=j?573:131+i*19,y=j?532+i*19:532
+          return rect(mix(x,130+i*48,t),mix(y,944+h*189+j*40,t),mix(18,41,t),mix(18,33,t),j?mint:blue,5,1-zoom)
+        })
+      }
+      if(zoom<.5&&load>.85)stream+=label(515,912,'Lane 0',43)+label(515,1110,'Lane 16',43)
+      s+=obj(l,stream)
+      if(on(w)){
+        let grid=seq(16,i=>{
+          const x=124+49*i
+          return seq(2,h=>{
+            const t=ease(u*1.55-i*.035)
+            return pair(mix(124,x,t),953+h*156,42)+
+              ([0,5,10,15].includes(i)&&i<=lanes?label(x+21,1056+h*156,i+h*16,40):'')
+          })
+        })
+        s+=obj(w,grid)
+      }
+      if(on(g)){
+        const d=22+60*p(g)
+        s+=obj(g,path(`M112 925h-18v${235+d}h18 M913 925h18v${235+d}h-18`,mint,7)+label(516,1352,'1 个 Wavefront',56,mint))
+      }else s+=label(516,1340,on(w)?'上下配对 · 输入相同':'复制到两组寄存器',48,mint)
+    }
+  }else if(!on(r)){
+    const q=phase(event(m).trigger,third.end)
+    const flow=p(m)
+    s+=obj(m,pill(516,505,390,'WMMA',red,68))
+    s+=seq(32,i=>{
+      const t=ease(flow*1.6-i%16*.035)
+      return pair(mix(124+i%16*49,320+i%16*24,t),mix(953+(i>>4)*156,570+(i>>4)*27,t),mix(42,20,t))
+    })
+    if(flow>.6){
+      s+=label(516,724,'小例子  ·  加上初值 5',46,dim)
+      const move=ease((q-.20)*4)
+      for(let i=0;i<2;i++){
+        const x=315+i*405
+        s+=pill(x-96,884,116,i+1,blue,61)+label(x,906,'×',56)+
+           pill(x+96,884,116,i+3,mint,61)
+        const v=ease((q-.24-i*.16)*6)
+        if(v>0)s+=path(`M${x} 958v${v*55}`,gold,6)+
+          label(mix(x,426+180*i,move),1026+78*v,i===0?'3':'8',78,gold)
+      }
+      if(q>.52)s+=label(516,1104,'+',61)
+      if(q>.64)s+=label(516,1256,'5 + 3 + 8 = 16',76,gold)
+      if(q>.78)s+=label(516,1374,'扩展至 16 × 16 × 16',48)
+    }
+  }else{
+    const q=phase(event(r).trigger,last.end)
+    const t=p(r)
+    s+=obj(r,label(516,485,'FP32  ·  16 × 16 输出',52,gold)+seq(256,i=>{
+      const row=i>>4,col=i%16
+      const f=ease(1.6*t-col*.025-(row>>1)*.027)
+      return rect(mix(106+col*52,244+col*34,f),mix((row%2?1060:570)+(row>>1)*27,565+row*34,f),
+        mix(46,30,f),mix(23,30,f),gold,4,(row%2)?.6:1)
+    }))
+    if(q<.4){
+      s+=label(516,1230,'Lane 0–15  →  偶数行',46,gold)+label(516,1316,'Lane 16–31  →  奇数行',46,gold)
+    }else{
+      const f=ease((q-.4)*4)
+      s+=label(516,1192,'沿 K 分块  ·  接着累加',44,dim)
+      s+=seq(2,i=>seq(16,k=>rect(249+i*276+k*16,1216,13,20,i?mint:gold,2,i&&k/16>f?.2:1)))
+      s+=pill(290,1314,192,'16',gold,60)+label(438,1334,'+',52)+pill(mix(794,576,f),1314,170,'6',mint,60)
+      if(f===1)s+=label(796,1337,'= 22',62,gold)
+    }
+    if(on(z)){
+      const angle=(n-event(z).trigger)/48000*3
+      s+=obj(z,`<circle cx="863" cy="646" r="54" stroke="${red}" stroke-width="8" fill="#0c1725"/>`+
+        path(`M863 610V646l${36*Math.sin(angle)} ${-36*Math.cos(angle)}`,ink,7))
     }
   }
-  out+=label(540,652,'×',65,dim)
-
-  out+=seq(32,i=>{
-    const j=i>>4,x=156+(i%16)*48,y=937+j*55
-    const c=j?mint:blue
-    const k=clamp(.05+(dt(w)/event(w).duration-i*.017)*2.2)
-    const q=clamp((dt(m)/event(m).duration-i*.009)*1.4)
-    return rect(x,y+23,42,19,'#203550')+layers(w,on(w),rect(x,y+23,42*k,19,j?blue:mint,4,.5+.45*Math.cos(i*.4-clock*3)**2))
-      +path(`M${x+21} ${y+44}L${mix(x+21,540,q)} ${mix(y+44,1192,q)}`,c,2,.45*(1-p(r)))
-  })
-  out+=layers(w,on(w),label(540,889,'WAVE  /  '+Math.round(32*p(w))+'   LANES',32,mint))
-  out+=layers(g,on(g),path('M136 914h-18v151h18 M936 914h18v151h-18',mint,6))
-  if(!on(w))out+=label(540,893,'Lane   /   寄存器',38,on(l)?ink:dim)
-  const coreY=mix(1260,1175,p(r))
-  {
-    out+=rect(278,coreY-84,524,168,'#243450',30)
-    out+=layers(m,on(m),rect(278,coreY-84,524,168,red,30,.7+.24*glow)
-      +seq(10,i=>rect(320+i*47,coreY-96,18,14,red,2)+rect(320+i*47,coreY+82,18,14,red,2)))
-    out+=label(540,coreY+4,'WMMA',69,on(m)?ink:dim)
-    out+=label(540,coreY+51,'MATRIX CORE',26,on(m)?ink:dim)
-  }
-  if(on(m)&&!on(r)){
-    out+=group(540,1456,p(m),label(-232,0,'A',55,blue)+label(-152,0,'×',48)+label(-75,0,'B',55,mint)
-      +label(0,0,'+',48)+label(76,0,'C',55,gold)+label(154,0,'=',48)+label(232,0,'D',55,gold))
-  }
-  out+=layers(r,on(r),group(540,1402,1,
-    label(mix(-350,-295,p(r)),16,'+ C',49,gold)+path('M-209 0h65l-15 -14m15 14 -15 14',gold,5)
-    +tile(-95,-95,12,gold,.3+.7*p(r),false,on(z)?-1:phase)+label(191,16,'D',54,gold)))
-  out+=layers(z,on(z),group(861,1402,1,`<circle r="50" fill="none" stroke="${gold}" stroke-width="5"/>`+
-    path('M0 -32V0l23 11',gold,5)))
-  return out
+  return s
 }
-
+function captions(text){
+  // Only split between words or CJK glyphs. Keep technical tokens together.
+  const parts=text.match(/[A-Za-z0-9_]+|./gu)||[]
+  const weight=t=>[...t].reduce((a,c)=>a+(c===' '?.34:c.charCodeAt(0)<128?.65:1),0)
+  let lines=['']
+  for(const tok of parts){
+    if(weight(lines.at(-1)+tok)>15)lines.push('')
+    lines[lines.length-1]+=tok
+  }
+  if(lines.length>2)throw Error('字幕过长，请分句')
+  if(lines.length===2){
+    let best=Infinity
+    for(let i=1;i<parts.length;i++){
+      const a=parts.slice(0,i).join('').trim(),b=parts.slice(i).join('').trim()
+      const cost=Math.abs(weight(a)-weight(b))+(/^[，。！？下]/.test(b)?9:0)+(/[，。！？]/.test(a.at(-1))?-3:0)
+      if(cost<best&&Math.max(weight(a),weight(b))<=15){lines=[a,b];best=cost}
+    }
+  }
+  return rect(88,1410,856,154,'#1e3550',30)+lines.map((l,i)=>label(516,lines.length===1?1505:1471+i*65,l,52)).join('')
+}
 window.renderAt=function(seconds){
   const T=window.timeline
-  const t=Math.max(0,Math.min(T.samples-1,Math.round(seconds*T.rate)))
-  const b=T.beats.find(v=>v.start<=t&&t<v.end+v.pad)
+  const n=Math.max(0,Math.min(T.samples-1,Math.round(seconds*T.rate)))
+  const b=T.beats.find(v=>v.start<=n&&n<v.end+v.pad)
   const scene=T.beats.filter(v=>v.scene.id===b.scene.id)
-  const sub=b.subs.find(s=>s.start<=t&&t<s.end)
+  const sub=b.subs.find(s=>s.start<=n&&n<s.end)
   const svg=document.querySelector('#frame')
-  svg.innerHTML=artwork(t,b,scene)+(sub?rect(64,1568,952,133,'#182a43',30)
-    +label(540,1652,sub.text,sub.text.length>17?44:51):'')
-    +label(540,1774,'协作示意   /   非逐寄存器映射',26,dim)
+  svg.innerHTML=illustration(n,b,scene)+(sub?captions(sub.text):'')
   const states={}
   for(const e of scene.flatMap(v=>v.events)){
-    const objects=Array.from(svg.querySelectorAll('[data-object]')).filter(x=>x.dataset.object===e.action)
-    states[e.id]=!objects.length?'missing':objects.some(x=>Number(x.getAttribute('opacity'))>0&&x.getBBox().width>0)?'visible':'off'
+    const objects=[...svg.querySelectorAll('[data-object]')].filter(x=>x.dataset.object===e.action)
+    states[e.id]=objects.some(x=>+x.getAttribute('opacity')>0&&x.getBBox().width>0)?'visible':'off'
   }
   return {states,subtitle:sub?.text||'',beat:b.id}
 }
+
+})()

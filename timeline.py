@@ -175,7 +175,7 @@ def assemble(overrides, write=False):
         row = variants[overrides.get(b["id"], {}).get("variant", "dict")]
         if row["spec"]["display_text"] != b["text"] or sha(row["path"]) != row["sha"]:
             raise ValueError("语音已过期 " + b["id"])
-        if "profile" in row["spec"]:
+        if Path("holds.json").exists():
             # Leave time to follow the calculation and regroup before the next phrase.
             b["pause"] = max(b["pause"], load("holds.json", {}).get(b["id"], 16800))
         data = pcm(row["path"])

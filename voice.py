@@ -76,8 +76,20 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
         raise RuntimeError("ROCm unavailable, no CPU fallback")
     props = torch.cuda.get_device_properties(0)
     x = torch.ones((1, 2, 64, 64), device="cuda:0", dtype=torch.bfloat16)
-    y = torch.nn.functional.scaled_dot_product_attention(x, x, x)
-    assert y.is_cuda and y.mean().item() == 1 and (x @ x).mean().item() == 64
+
+    def check_device():
+        for i in range(512):
+            output = x @ x
+            if not torch.all(output == 64).item():
+                raise RuntimeError(
+                    f"GPU BF16 matmul #{i + 1}: expected 64, mean={output.mean().item()}"
+                )
+        y = torch.nn.functional.scaled_dot_product_attention(x, x, x)
+        if not y.is_cuda or not torch.all(y == 1).item():
+            raise RuntimeError("GPU SDPA self-test failed")
+        return y, output.mean().item()
+
+    y, mean = check_device()
     info = {
         "os": platform.platform(),
         "python": platform.python_version(),
@@ -89,7 +101,7 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
         "arch": props.gcnArchName,
         "memory": props.total_memory,
         "sdpa": str(y.dtype),
-        "matmul": (x @ x).mean().item(),
+        "matmul": mean,
     }
     print(info, flush=True)
     start = time.perf_counter()
@@ -107,6 +119,7 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
         languages=model.get_supported_languages(),
     )
     info["revision"] = revision
+    model.check_device = check_device
     save(report, info)
     return model
 
@@ -157,6 +170,7 @@ def generate(items, variants=("dict", "raw"), force=None):
             torch.manual_seed(spec["seed"])
             print(name, spoken, flush=True)
             wavs, sr = model.generate_custom_voice(text=spoken, **VOICE)
+            model.check_device()
             samples = soxr.resample(wavs[0], sr, RATE)
             if (
                 not np.isfinite(samples).all()

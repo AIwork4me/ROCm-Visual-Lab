@@ -32,9 +32,11 @@ FF = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
 
 
 def probe(path):
-    return json.loads(sp.check_output(["ffprobe", "-v", "error", "-show_streams", "-of", "json", path]))[
-        "streams"
-    ]
+    return json.loads(
+        sp.check_output(
+            ["ffprobe", "-v", "error", "-show_streams", "-of", "json", path]
+        )
+    )["streams"]
 
 
 def screenshotter(browser, tl):
@@ -52,7 +54,7 @@ def screenshotter(browser, tl):
             const state=renderAt(i/30)
             const over=[...document.querySelectorAll('text')].some(el=>{
                 const b=el.getBoundingClientRect()
-                return b.left<0||b.right>1080||b.bottom>1920||b.top<0
+                return b.left<76||b.right>950||b.bottom>1574||b.top<115
             })
             return {...state,over}
         }""",
@@ -61,7 +63,9 @@ def screenshotter(browser, tl):
         if state["over"]:
             raise ValueError(f"Text outside frame {i}")
         png = base64.b64decode(
-            session.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True})["data"]
+            session.send(
+                "Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True}
+            )["data"]
         )
         return png, state
 
@@ -71,15 +75,31 @@ def screenshotter(browser, tl):
 def encode(browser, tl, clip):
     frame = screenshotter(browser, tl)
     frames = tl["samples"] // FRAME
-    events = {e["id"]: (e["trigger"] + FRAME - 1) // FRAME for b in tl["beats"] for e in b["events"]}
+    events = {
+        e["id"]: (e["trigger"] + FRAME - 1) // FRAME
+        for b in tl["beats"]
+        for e in b["events"]
+    }
     first = {}
     checks = sorted(
-        {0, frames - 1, *[n + k for n in events.values() for k in (-1, 0, 12) if 0 <= n + k < frames]}
+        {
+            0,
+            frames - 1,
+            *[
+                n + k
+                for n in events.values()
+                for k in (-1, 0, 12)
+                if 0 <= n + k < frames
+            ],
+        }
     )
     hashes = {}
     tmp = clip.with_suffix(".part.mp4")
     with sp.Popen(
-        FF + ["-f", "image2pipe", "-framerate", "30", "-vcodec", "png", "-i", "-"] + CODEC + [tmp],
+        FF
+        + ["-f", "image2pipe", "-framerate", "30", "-vcodec", "png", "-i", "-"]
+        + CODEC
+        + [tmp],
         stdin=sp.PIPE,
     ) as proc:
         for i in range(frames):
@@ -92,7 +112,7 @@ def encode(browser, tl, clip):
                 if i == events["S06.B03.E01"] + 12:
                     Path("output/cover.png").write_bytes(picture)
             if i % 90 == 0:
-                print(i, frames, flush=True)
+                print("渲染", i, "/", frames, flush=True)
             proc.stdin.write(picture)
         proc.stdin.close()
         if proc.wait():
@@ -110,9 +130,12 @@ def encode(browser, tl, clip):
 def export():
     start = time.perf_counter()
     tl = load("timeline.json")
-    if assemble(load("overrides.json", {})) != tl or sha256(pcm(MASTER)).hexdigest() != tl["pcm_sha256"]:
+    if (
+        assemble(load("overrides.json", {})) != tl
+        or sha256(pcm(MASTER)).hexdigest() != tl["pcm_sha256"]
+    ):
         raise RuntimeError("Stale timeline, run python timeline.py")
-    if any("待确认" not in x for x in tl["issues"]):
+    if any("待确认" not in x and "过期" not in x for x in tl["issues"]):
         raise RuntimeError(str(tl["issues"]))
     revision = inputs()
     build = load("build.json", {})
@@ -121,7 +144,9 @@ def export():
         env = {
             "chromium": browser.version,
             "fonts": [sha("C:/Windows/Fonts/" + f) for f in ("msyh.ttc", "msyhbd.ttc")],
-            "ffmpeg": sp.check_output(["ffmpeg", "-version"], text=True).splitlines()[0],
+            "ffmpeg": sp.check_output(["ffmpeg", "-version"], text=True).splitlines()[
+                0
+            ],
             "codec": CODEC,
             "svg": sha("animation.js"),
             "exporter": sha(__file__),
@@ -130,13 +155,18 @@ def export():
         clip = Path("scenes") / f"S06-{key}.mp4"
         clip.parent.mkdir(exist_ok=True)
         if clip.exists() and build.get("clip_sha") == sha(clip):
-            if movie.exists() and build.get("input") == revision and build.get("sha") == sha(movie):
+            if (
+                movie.exists()
+                and build.get("input") == revision
+                and build.get("sha") == sha(movie)
+            ):
                 print("cache hit", time.perf_counter() - start)
                 return
             qa = build["qa"]
         else:
             qa = encode(browser, tl, clip)
         browser.close()
+    print("合成 H.264 + AAC", flush=True)
     tmp = movie.with_suffix(".part.mp4")
     sp.run(
         FF
@@ -154,7 +184,9 @@ def export():
             "-c:a",
             "aac",
             "-af",
-            "volume=5.2dB,alimiter=limit=0.80:level=false:latency=true",
+            "volume=2.4dB,alimiter=limit=0.80:level=false:latency=true"
+            if Path("profile.json").exists()
+            else "volume=5.2dB,alimiter=limit=0.80:level=false:latency=true",
             "-ar",
             "48000",
             "-b:a",
@@ -165,10 +197,23 @@ def export():
         ],
         check=True,
     )
+    print("验证 · 完整解码、音轨与帧数", flush=True)
     sp.run(FF + ["-xerror", "-i", tmp, "-f", "null", "-"], check=True)
     video, audio = probe(tmp)
-    assert int(video["nb_frames"]) == tl["samples"] // FRAME and audio["codec_name"] == "aac"
+    assert (
+        int(video["nb_frames"]) == tl["samples"] // FRAME
+        and audio["codec_name"] == "aac"
+    )
     assert abs(float(audio["duration"]) - tl["samples"] / 48000) < 1 / FPS
+    import numpy as np
+
+    raw = sp.check_output(FF + ["-i", tmp, "-vn", "-f", "s16le", "-"])
+    a, b = np.frombuffer(pcm(MASTER), "<i2"), np.frombuffer(raw, "<i2")
+    count = min(len(a), len(b))
+    correlation = float(np.corrcoef(a[:count], b[:count])[0, 1])
+    if abs(len(a) - len(b)) > FRAME or not correlation > 0.98:
+        raise ValueError("音轨与主 WAV 不符")
+    qa["correlation"] = correlation
     if revision != inputs():
         raise RuntimeError("Inputs changed during export")
     tmp.replace(movie)

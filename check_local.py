@@ -9,7 +9,9 @@ from pathlib import Path
 from timeline import assemble, load, prepare, save
 
 root = Path.cwd()
-os.environ["RVL_MODELS"] = str(root / ".models")
+repo = Path(__file__).resolve().parent
+os.environ["RVL_MODELS"] = str(repo / ".models")
+os.environ["RVL_STUDIO"] = str(repo / "studio")
 
 
 def hashes():
@@ -53,11 +55,14 @@ def run():
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(dir=".tools") as test:
+    with tempfile.TemporaryDirectory(dir=repo / ".tools") as test:
         folder = Path(test).resolve()
         shutil.copytree("audio", folder / "audio")
         for p in ["episode.md", "terms.json", "timeline.json", "overrides.json"]:
             shutil.copy(p, folder)
+        for p in ["profile.json", "holds.json"]:
+            if Path(p).exists():
+                shutil.copy(p, folder)
         os.chdir(folder)
         try:
             run()
