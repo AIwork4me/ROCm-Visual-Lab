@@ -1,0 +1,412 @@
+{
+  "S06.B01.dict": {
+    "spec": {
+      "display_text": "首先，将两个 BF16 矩阵的数据加载到各个 Lane 的寄存器中。",
+      "spoken_text": "首先，将两个 B F 十六 矩阵的数据加载到各个 Lane 的寄存器中。",
+      "replacements": [
+        [
+          7,
+          "BF16",
+          "B F 十六"
+        ]
+      ],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "dict",
+      "dictionary_version": "60800d8c19818e8ad71f96b627cfcc876b0942e1d77177e22c64bfaedc432d4f",
+      "seed": 42
+    },
+    "path": "audio/S06.B01.dict-ec0c622f294bb2df.wav",
+    "sha": "ec0c622f294bb2dfa89407409e3535555354c4d9ed8ec67982e8f17c97865307",
+    "samples": 284160,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 5.92,
+    "elapsed": 74.3344656000263,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4582456832
+  },
+  "S06.B02.dict": {
+    "spec": {
+      "display_text": "看，在 Wave32 模式下，三十二个线程组成一个 Wavefront。",
+      "spoken_text": "看，在 wave 三十二 模式下，三十二个线程组成一个 wave front。",
+      "replacements": [
+        [
+          4,
+          "Wave32",
+          "wave 三十二"
+        ],
+        [
+          26,
+          "Wavefront",
+          "wave front"
+        ]
+      ],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "dict",
+      "dictionary_version": "21973b124866c73aba4e644cb6425e7bf51e3ef175a05d0b281db52f34477378",
+      "seed": 42
+    },
+    "path": "audio/S06.B02.dict-2ab9974e0c1a0d8f.wav",
+    "sha": "2ab9974e0c1a0d8fedceae63cab24355b9e2296b7d2553e215117fe4f974b1b4",
+    "samples": 326400,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 6.8,
+    "elapsed": 32.937703900039196,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4630888448
+  },
+  "S06.B03.dict": {
+    "spec": {
+      "display_text": "整个 Wavefront 通过 WMMA 指令协同完成矩阵乘加。",
+      "spoken_text": "整个 wave front 通过 W M M A 指令协同完成矩阵乘加。",
+      "replacements": [
+        [
+          3,
+          "Wavefront",
+          "wave front"
+        ],
+        [
+          16,
+          "WMMA",
+          "W M M A"
+        ]
+      ],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "dict",
+      "dictionary_version": "d21f0c059ac67bc777e7b75ec8b3784ae480c5e29939f0714397caaca23f80f6",
+      "seed": 42
+    },
+    "path": "audio/S06.B03.dict-106310c0bc479bc5.wav",
+    "sha": "106310c0bc479bc5a4949f4335a6637d13e9fd535db90d4b2a7c010e74052ea3",
+    "samples": 291840,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 6.08,
+    "elapsed": 30.312196100014262,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4630888448
+  },
+  "S06.B04.dict": {
+    "spec": {
+      "display_text": "这里用 FP32 累加。注意，一条指令，可不等于一个时钟周期。",
+      "spoken_text": "这里用 F P 三十二 累加。注意，一条指令，可不等于一个时钟周期。",
+      "replacements": [
+        [
+          4,
+          "FP32",
+          "F P 三十二"
+        ]
+      ],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "dict",
+      "dictionary_version": "9b5fd28b0cce86e3d4e43b8970b3d306127c2b621c84609c640cbccddcd592f2",
+      "seed": 42
+    },
+    "path": "audio/S06.B04.dict-e3466916cbf81a32.wav",
+    "sha": "e3466916cbf81a32af9cb59e850cb302b97b606870811f27fd0382050dc754c7",
+    "samples": 337920,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 7.04,
+    "elapsed": 34.0980886000325,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4642844672
+  },
+  "probe.dict": {
+    "spec": {
+      "display_text": "在 AMD 的 RX 7900 XTX 上，用 ROCm 让 GPU 执行 GEMM。",
+      "spoken_text": "在 A M D 的 R X 七千九百 X T X 上，用 rock em 让 G P U 执行 gem。",
+      "replacements": [
+        [
+          2,
+          "AMD",
+          "A M D"
+        ],
+        [
+          8,
+          "RX 7900 XTX",
+          "R X 七千九百 X T X"
+        ],
+        [
+          24,
+          "ROCm",
+          "rock em"
+        ],
+        [
+          31,
+          "GPU",
+          "G P U"
+        ],
+        [
+          38,
+          "GEMM",
+          "gem"
+        ]
+      ],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "dict",
+      "dictionary_version": "7d5b69e1e8dc0006b2cb85b697ca0c64323fe0f0bef18f089f9225a003f5d35e",
+      "seed": 42
+    },
+    "path": "audio/probe.dict-ba52e2d7ff035641.wav",
+    "sha": "ba52e2d7ff035641d79207cd50bb601c4024d998722981f780ff9db8df2b8c42",
+    "samples": 468480,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 9.76,
+    "elapsed": 47.23675669997465,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4789502464
+  },
+  "S06.B01.raw": {
+    "spec": {
+      "display_text": "首先，将两个 BF16 矩阵的数据加载到各个 Lane 的寄存器中。",
+      "spoken_text": "首先，将两个 BF16 矩阵的数据加载到各个 Lane 的寄存器中。",
+      "replacements": [],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "raw",
+      "dictionary_version": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seed": 42
+    },
+    "path": "audio/S06.B01.raw-17ccc62c7f286eea.wav",
+    "sha": "17ccc62c7f286eeab19cccb99617e7f39cd88c4bddeec89ebb5cd5060d1bd751",
+    "samples": 295680,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 6.16,
+    "elapsed": 29.799787600000855,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4789502464
+  },
+  "S06.B02.raw": {
+    "spec": {
+      "display_text": "看，在 Wave32 模式下，三十二个线程组成一个 Wavefront。",
+      "spoken_text": "看，在 Wave32 模式下，三十二个线程组成一个 Wavefront。",
+      "replacements": [],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "raw",
+      "dictionary_version": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seed": 42
+    },
+    "path": "audio/S06.B02.raw-d656c80007093713.wav",
+    "sha": "d656c80007093713c3ff8e694b57e14847d4a84eb503d27301005a0683260bed",
+    "samples": 326400,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 6.8,
+    "elapsed": 21.605635899992194,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4789502464
+  },
+  "S06.B03.raw": {
+    "spec": {
+      "display_text": "整个 Wavefront 通过 WMMA 指令协同完成矩阵乘加。",
+      "spoken_text": "整个 Wavefront 通过 WMMA 指令协同完成矩阵乘加。",
+      "replacements": [],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "raw",
+      "dictionary_version": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seed": 42
+    },
+    "path": "audio/S06.B03.raw-afc3e0f34d05c3bc.wav",
+    "sha": "afc3e0f34d05c3bca8a7758ee493e7aff9257bb795a1c157ded977080d2bf870",
+    "samples": 318720,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 6.64,
+    "elapsed": 32.10485600004904,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4789502464
+  },
+  "S06.B04.raw": {
+    "spec": {
+      "display_text": "这里用 FP32 累加。注意，一条指令，可不等于一个时钟周期。",
+      "spoken_text": "这里用 FP32 累加。注意，一条指令，可不等于一个时钟周期。",
+      "replacements": [],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "raw",
+      "dictionary_version": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seed": 42
+    },
+    "path": "audio/S06.B04.raw-3b1ccdd243a6ffae.wav",
+    "sha": "3b1ccdd243a6ffae7ce6014d5770790fc79d8a6860cdc2d272991528c52a2c51",
+    "samples": 529920,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 11.04,
+    "elapsed": 54.12126129999524,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4858927616
+  },
+  "probe.raw": {
+    "spec": {
+      "display_text": "在 AMD 的 RX 7900 XTX 上，用 ROCm 让 GPU 执行 GEMM。",
+      "spoken_text": "在 AMD 的 RX 7900 XTX 上，用 ROCm 让 GPU 执行 GEMM。",
+      "replacements": [],
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "voice": {
+        "speaker": "Vivian",
+        "language": "Auto",
+        "instruct": "用清晰自然的普通话讲解科技知识，语气亲切，语速适中，英文缩写读清楚。",
+        "temperature": 0.7,
+        "top_k": 50,
+        "top_p": 1.0,
+        "do_sample": true,
+        "repetition_penalty": 1.05,
+        "subtalker_dosample": true,
+        "subtalker_temperature": 0.9,
+        "subtalker_top_p": 1.0,
+        "subtalker_top_k": 50,
+        "max_new_tokens": 300
+      },
+      "variant": "raw",
+      "dictionary_version": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seed": 42
+    },
+    "path": "audio/probe.raw-a36c1de39fec641a.wav",
+    "sha": "a36c1de39fec641acbf3b89933b64d99e5b5d1a406b5f13083479edc4f542592",
+    "samples": 449280,
+    "source_rate": 24000,
+    "conversion": "soxr HQ to PCM16/48000",
+    "seconds": 9.36,
+    "elapsed": 45.022626400052104,
+    "review": "PENDING_HUMAN",
+    "peak_allocated": 4858927616
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "input": "1d03a7053bbb417269b479417cd15131e77dd2ba5ef98c46e335cd245eb500aa",
+  "environment": {
+    "chromium": "149.0.7827.55",
+    "fonts": [
+      "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f",
+      "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6"
+    ],
+    "ffmpeg": "ffmpeg version 8.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "codec": [
+      "-an",
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "19",
+      "-preset",
+      "veryfast",
+      "-r",
+      "30"
+    ],
+    "svg": "9467ff2acf60c803fa8b3932addefd0d06114d5a845eb32abb4142fdbca49435",
+    "exporter": "cec1da93a54a26e23d89f76fd3af3c70294dd3322ac7435e50552270fa3d4c6b"
+  },
+  "clip_sha": "f53bb03ab9106b580831edd412ce6592bc39904fe3ca3d94ef412b742d0ea92c",
+  "sha": "8db9e9d8f45e180908e1d8240b41399ce6a279f842301ca1717ea7573d4018f2",
+  "qa": {
+    "observed": {
+      "S06.B01.E01": 32,
+      "S06.B01.E02": 136,
+      "S06.B02.E01": 205,
+      "S06.B02.E02": 330,
+      "S06.B03.E01": 444,
+      "S06.B04.E01": 644,
+      "S06.B04.E02": 728
+    },
+    "frames": 858,
+    "repeat_png_sha256": {
+      "0": "0061c96efd637f1beb1673e3a2b335b80b636a850baa0c7cf1a37791e1ebebff",
+      "31": "08acd4a764087a390f47d031066261fe7666edfac95812c4016d9af2da3dffaf",
+      "32": "d96a3e646fa30631377f7364bb7f296450980bb0c42a3df50082f5c9a1d7aafb",
+      "44": "da37542f0dae78bdaa1689e52a2de08e11eb251cc53e5b6d1cb8271623a17e44",
+      "135": "c1c2aa6be5b1c308a400ceb270a810c46df0ef7baefa3dd0e9540b5235eb565f",
+      "136": "2ab7bffd602e1f37932cb15274df5a06c6c5a706046e5aeb2c03c95df9fe4ce7",
+      "148": "f0383b235abf522fdccf577f09240cadae6cbdc9928c35be2bb685b117935cbd",
+      "204": "88e4475741807c0700165021ceac4c15435b90485967282b43bf955954e80466",
+      "205": "2c53813d5435752980978b4e5f4eb8c691abc79f4b6918094322a7e4702a3cba",
+      "217": "0e47e2df82c27ec4f7da4ea9d71607c4ee8f86557f4de60b6fb471132e698c89",
+      "329": "e619fae12289b38dc3cc3e653bb37dd87fbab7958719e6541e3a59ba37fc60da",
+      "330": "e59b03c886b4abdfb95a98ab710c00565aab03d21c8c52854f5d11d96251e928",
+      "342": "8b215669deefe9ba07cac19cf9cb92e53b117758b22d61a9180edab09ebf830d",
+      "443": "00a5625dc0ee859f80510544f2edde4fa9995c1081763e67acd65884b42cb8dc",
+      "444": "96a9aa48ae9af111f5b89ee1df67f21dc301321cd33a4bc2d00728dbbe12eb67",
+      "456": "e14b299855109cfc442defe6dc174cb60fe22f83c267013ae9e3b0f052ef3aaa",
+      "643": "49f3ba2e205c2d87b2c15d37859eaa3de014c380ff2ef02db4256edd8320ceaf",
+      "644": "36fdd23d9abf96bf1c92f560fbf311b24540e7f025069dc4494085ca68c17185",
+      "656": "36ef260f6def44ca2814b12ad9fe27d21b650d780d1ce53a63f360401f4a9df0",
+      "727": "e2a004d9e80ce0b918b2b0c1ecda23cf8b1a00075f9441bbb94eccae28edc6a4",
+      "728": "934f99377dab57469835591b807ab059a27c3e85d897c073eacd3c7573bddfc4",
+      "740": "ddf7e8c417b3d600cd757f13ae68b6c3a6173782a8e1c792db4b087136029386",
+      "857": "0e08571f91155a66953378a7a27a7b39bc5a55641485b3272487c033ed403c30"
+    }
+  },
+  "elapsed": 496.19364409998525,
+  "review": "PENDING_HUMAN"
+}

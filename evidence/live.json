@@ -1,0 +1,38 @@
+[
+  {
+    "loop": 12.72,
+    "rate": 1,
+    "wav": "http://127.0.0.1:8765/audio/master.wav?v=ca62893e4b4f957396b7f071143a4d526e1a605114d784ca61bdfde0a7c5bb37",
+    "decoded": 28.6,
+    "step": 1600,
+    "zone": true,
+    "zoom": true
+  },
+  {
+    "stage": "delayed",
+    "frame": 444,
+    "svg": "WMMA / SVG off　·　matrix_core.activate off",
+    "first_visible": 480,
+    "master": "84b56baf84ef9c41148f3fbc4c25d6f703207629388ff76f60faa39738431b84",
+    "sha": "53c6d192aecbc87adcbec8b4f2be664059a187abf9d17d06f5b8d16c61d75484"
+  },
+  {
+    "stage": "corrected",
+    "frame": 444,
+    "svg": "WMMA / SVG visible　·　matrix_core.activate visible",
+    "first_visible": 444,
+    "master": "84b56baf84ef9c41148f3fbc4c25d6f703207629388ff76f60faa39738431b84",
+    "sha": "ce4055d33ace6371abec436b6cdbfee5883a5baeaca472249f31370baa68da80"
+  },
+  {
+    "automated_fix_seconds": 1.9996030000038445
+  },
+  {
+    "stage": "restart",
+    "frame": 444,
+    "svg": "WMMA / SVG visible　·　matrix_core.activate visible",
+    "first_visible": 444,
+    "master": "84b56baf84ef9c41148f3fbc4c25d6f703207629388ff76f60faa39738431b84",
+    "sha": "f2bb4ea8c4614e9c8a225afaf9b9d42d4673bcedc802e06468106d63b3e16bab"
+  }
+]

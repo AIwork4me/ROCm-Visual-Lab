@@ -1,0 +1,21 @@
+{'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.13', 'torch': '2.14.0+rocm10.2.0', 'hip': '7.17.26434', 'rocm': '10.2.0', 'qwen': '0.1.1', 'gpu': 'AMD Radeon(TM) 8060S Graphics', 'arch': 'gfx1151', 'memory': 106213015552, 'sdpa': 'torch.bfloat16', 'matmul': 64.0}
+S06.B01.dict 首先，将两个 B F 十六 矩阵的数据加载到各个 Lane 的寄存器中。
+audio\S06.B01.dict-ec0c622f294bb2df.wav 5.92 74.3344656000263
+S06.B02.dict 看，在 wave 三十二 模式下，三十二个线程组成一个 wave front。
+audio\S06.B02.dict-2ab9974e0c1a0d8f.wav 6.8 32.937703900039196
+S06.B03.dict 整个 wave front 通过 W M M A 指令协同完成矩阵乘加。
+audio\S06.B03.dict-106310c0bc479bc5.wav 6.08 30.312196100014262
+S06.B04.dict 这里用 F P 三十二 累加。注意，一条指令，可不等于一个时钟周期。
+audio\S06.B04.dict-e3466916cbf81a32.wav 7.04 34.0980886000325
+probe.dict 在 A M D 的 R X 七千九百 X T X 上，用 rock em 让 G P U 执行 gem。
+audio\probe.dict-ba52e2d7ff035641.wav 9.76 47.23675669997465
+S06.B01.raw 首先，将两个 BF16 矩阵的数据加载到各个 Lane 的寄存器中。
+audio\S06.B01.raw-17ccc62c7f286eea.wav 6.16 29.799787600000855
+S06.B02.raw 看，在 Wave32 模式下，三十二个线程组成一个 Wavefront。
+audio\S06.B02.raw-d656c80007093713.wav 6.8 21.605635899992194
+S06.B03.raw 整个 Wavefront 通过 WMMA 指令协同完成矩阵乘加。
+audio\S06.B03.raw-afc3e0f34d05c3bc.wav 6.64 32.10485600004904
+S06.B04.raw 这里用 FP32 累加。注意，一条指令，可不等于一个时钟周期。
+audio\S06.B04.raw-3b1ccdd243a6ffae.wav 11.04 54.12126129999524
+probe.raw 在 AMD 的 RX 7900 XTX 上，用 ROCm 让 GPU 执行 GEMM。
+audio\probe.raw-a36c1de39fec641a.wav 9.36 45.022626400052104
