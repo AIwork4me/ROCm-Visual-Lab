@@ -1,0 +1,56 @@
+# RVL03R · S06 候选复验
+
+PRD Lite 2.2.0，基线 `588a978ba51ba9ae8802bdb0ea30175bb5f2d50e`。RVL03R-00–07，R01–R10 相关回归与 R13–R15。未修改 PRD、AGENTS 或旁白。当前状态 **PENDING_HUMAN**。只保存了候选，未代表用户确认任何声音、锚点、平台效果或发布意愿。未进入 RVL04。
+
+## 先看实物
+
+本机根目录 `C:\Users\rocm\Desktop\ROCm_Lab`。下列目录内均有 `output/S06.mp4`、`audio/master.wav`、`output/S06.srt`、`timeline.json`、`overrides.json` 和 `build.json`。原始文件另有本机快照 `.tools/baseline` 及 `.tools/baseline.csv`，逐项核对哈希未变。模型和音视频仅在本机，远端评审无法据截图完成听审。
+
+| 用途 | 目录 | 时长 / 帧 | MP4 SHA256 |
+|---|---|---|---|
+| 原版 | 根目录 | 28.600 s / 858 | 451e9abb02542bf0785479c679bc74a8346dd69d559cf9322064a082cd4c6bba |
+| CustomVoice 动画对照 | versions/20261212-153339-d0c1c7 | 32.167 s / 965 | 35cdb8dede73ca3bd4f003f605125226343834b2bd938c46ed7b48cfbe32c4af |
+| F40 主草稿 | versions/20261212-155236-3256ad | 27.933 s / 838 | 8fbe77ebf53a802ad015a3fb4d5dd8c75f0453726a84b68636cbb7fa36182f1b |
+| M25 独立换声测试 | .tools/cold-1797063544836729200/versions/20261212-161912-89657e | 26.867 s / 806 | 8bfee6131915eae20969984befcb4d51a273bb56df28655dabfc4e0e7c3798a2 |
+
+[全部路径、音频和时间轴 SHA256、设备与模型 revision](manifest.json) · [声音工作台](studio.png) · [重启后的 Inspector](restart.png) · [实际 MP4 播放](final-preview.png) · [成片代表帧](finalsheet.jpg)
+
+## 物理路径与故障
+
+Windows 11 build 26300，Radeon 8060S gfx1151，驱动 32.0.22032.6002，可见 106213015552 字节。Python 3.12.13，PyTorch 2.14.0+rocm10.2.0，HIP 7.17.26434，ROCm 10.2.0，qwen-tts 0.1.1。其他 GPU 含 RX 7900 XTX 为 NOT_RUN。两套模型的主权重和 tokenizer 均按 Hugging Face 对应 revision 的 LFS SHA256 复验。CustomVoice 使用既有 1.7B 真声缓存，未重跑该模型。
+
+按 [Qwen 官方示例](https://github.com/QwenLM/Qwen3-TTS/blob/main/README.md) 在本地用 BF16、SDPA 生成 VoiceDesign 原创参考，按实际合成文本重建 Base prompt，跨文本复用，无 Base instruct。逐条试听了参考句。每种风格均有参考、统一稿和技术数字稿，批次共用耗时，不能按文件重复相加。VoiceDesign 五条 144.16 s，Base 两批 426.30 s 与 234.70 s。原生接口和 PCM 校验 PASS，模型稳定性曾 FAIL。15 条文件均经 FFmpeg 解码。候选未获人审。
+
+| 风格 | 本机 studio 子目录 | 统一稿 / 技术稿 WAV 文件名，参考均为 reference.wav |
+|---|---|---|
+| M40 | ab2ffc687aa48778 | 520f4bcc1260 / 41400e2e8fb2 |
+| M25 | a4b138c5319941e5 | 8e54511b911f / e781018f1094 |
+| F40 | a35bba911966e304 | 3066b235dbb9 / c3328efe303c |
+| F25 | 0db2105436fe3054 | 031e98c92231 / 27ceaeadee54 |
+| 自定义英文描述 | 4c717120e2b400d8 | 96c66e8b738c / 75c67fb8c709 |
+
+首次切换 F40 时发生 `torch.AcceleratorError: CUDA error: unspecified launch failure`，调用栈经过 create_voice_clone_prompt / Mimi pad，另一次发生于权重加载。独立全 1 BF16 矩阵乘法一度在第 390 次返回 15.75，预期 64。诊断串行启动仍失败，根因未确定。失败目录 `versions/20261212-150746-d70137/process.log`，本机 `.tools/mm.log` 和 `.tools/reuse.log`。未改驱动或回退 CPU。加强了前后 GPU 数值检查，在项目根目录初始化模型与参考条件后恢复。无法据此保证设备长期稳定。失败时未发布半成品。
+
+## 回归结果
+
+- A01–A03 相关范围 PASS。真实稿件解析、错误行号、采样边界、帧补齐和词典边界已测。A02 全量 120 WAV 为 NOT_RUN。外部任意 SVG 导入不在本次回归。
+- A04–A05 PASS。[浏览器记录](live.json)覆盖 WAV 播放、循环、逐帧、变速、缩放和安全区。WMMA 刻意推迟 1200 ms 时 SVG 在 F470 首次可见，修正并重启后 F434 可见。提前和延后策略保留。自动操作耗时 2.13 s，人工投入未计。
+- A06 PASS。[F40 解码和画面误差](media.json)与[渲染记录](render.json)覆盖 H.264 yuv420p 1080×1920、30 fps、48 kHz AAC、黑帧检查、事件周围及字幕区域与预览对照。−15.7 LUFS、−1.8 dBTP，音轨相关 0.99993。F40 渲染约 167.76 s，独立无场景缓存重渲染 140.66 s，完整文件 SHA256 一致。
+- A07 PASS。[局部回归](local.json)只把 B01 的 BF16 改为 B F sixteen，重生 102.31 s，另七条 A/B WAV 不变，旧调整过期。未改时复用 0.25 s。当前仅 S06，跨幕复用 NOT_RUN。
+- A11 技术路径 PASS，用户确认 PENDING_HUMAN。界面逐一选择预设、载入 B03、切回统一稿，播放暂停 F40 参考及两条 Base，命名保存候选，重启恢复。未点击正式批准。
+- A12 候选路径 PASS。F40 恢复时先在独立进程合成四 Beat 的两种读法，用时 138.30 + 140.96 s。工作台重试复用校验后的同一 Profile 新 WAV，重建并暂停预览，试听修改后导出。另用 [check_studio.py](../../check_studio.py) 从无新声缓存的隔离副本执行 M25 保存、进程重启、整片按钮、八条真实 WAV、[实时预览](m25-preview.png)、自动导出、成片播放、回退原片再切回。旁白及时间轴阶段 275.2 s，导出验证 127.6 s。[M25 完整解码](m25-media.json)通过。旧审阅没有转成已确认。
+- A13、A08 人工部分 PENDING_HUMAN。A09 完整八幕和 A10 第二期 NOT_RUN。无发布或合并操作。
+
+## 七项体验复验
+
+| 反馈 | 旧片观察及改动 | 仍需人审 |
+|---|---|---|
+| 中文自然度 | B03 停顿明显，B04 语调有变化。F40 固定参考，保留完整语义句群和独立观察停顿 | 前两句吸气声可闻，比较是否接受 |
+| 英文和数字 | 旧片混用原文和词典。保留逐 Beat A/B，F40 当前使用词典版 | 听 WMMA 是否读全，Wavefront、BF16、FP32 是否自然。数字试听中的 MAC 读作“麦克”，尚未认可 |
+| 计算解释 | 旧片全景常驻。以 5 + 1×3 + 2×4 = 16 为小例子，再显示实际指令形状、两组复制、交织输出及下一 K 块加 6 的示意 | 额外数学演示无新增旁白，检查理解负担 |
+| 语义同步 | 对照真实 WAV 重定位七个事件。WMMA 约 14.44 s，检查前后帧。仍标 estimated | 逐词听审并在 Inspector 确认 |
+| 字幕 | 旧默认均分。改用实音低能量区间估算，核听后把末段切换调至 22.54 s。术语保留原文 | 确认精简字幕及换行节奏 |
+| 手机可读性 | 拆开画面焦点，使用 72 px 标题、52 px 字幕和可调安全区。检查[360](live360-07.png)及[430](live430-10.png) CSS px，每档 11 个时点，固定安全区逐帧文字检查 | 真机和平台遮挡未确认 |
+| 发布意愿 | 保留新旧版本、候选标识和问题列表 | 待 Alex 明确认可，未通过前不进入 RVL04 |
+
+技术依据见 [AMD RDNA 3 ISA](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna3-shader-instruction-set-architecture-feb-2023_0.pdf#page=82) 与 [AMD Wave32 fragment layout](https://rocm-handbook.amd.com/projects/amd-rocm-optimization-guide/en/latest/compiler-builtins/rdna/rdna3-dense-wmma-builtins.html)。同编号模 16 的两条 Lane 接收相同的 A 行、B 列。输出行 i、列 j 属于 Lane 16×(i mod 2)+j。画面是数学模型，未声称单周期完成或实际性能收益。

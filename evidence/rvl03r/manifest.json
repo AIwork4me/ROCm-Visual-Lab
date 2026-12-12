@@ -1,0 +1,253 @@
+{
+  "gpu": {
+    "VoiceDesign": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "load_s": 12.077944100019522,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+    },
+    "Base": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "load_s": 10.425150500028394,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3"
+    }
+  },
+  "driver": "32.0.22032.6002",
+  "auditions": {
+    "F25": [
+      {
+        "path": "studio/0db2105436fe3054/reference.wav",
+        "sha256": "a5fa94cb38d2f7c90856820347487d341f91c2b186ea4214f9d0cd94b9b27226",
+        "seconds": 6.8,
+        "batch_s": 144.16120700002648,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/0db2105436fe3054/031e98c92231.wav",
+        "sha256": "cda161b3697ce1c645179ee3a1f97ef244d6d94cc7e6c01c5373df6a128a4f35",
+        "seconds": 21.04,
+        "batch_s": 426.2989600999863,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/0db2105436fe3054/27ceaeadee54.wav",
+        "sha256": "937e59ed7b273067c28fbfdc0fd36d6a647828edd5bab5a89472b897d54de05b",
+        "seconds": 10.56,
+        "batch_s": 234.69514600001276,
+        "review": "PENDING_HUMAN"
+      }
+    ],
+    "Custom": [
+      {
+        "path": "studio/4c717120e2b400d8/reference.wav",
+        "sha256": "133287cc24d144f683838760471dbcd3792262c1384190d653b68c29abfd90f5",
+        "seconds": 6.8,
+        "batch_s": 144.16120700002648,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/4c717120e2b400d8/96c66e8b738c.wav",
+        "sha256": "43d47bb5d7204b1753dd247530f93a2eba494e9ca53fae7ae7e9c7f677ce4237",
+        "seconds": 17.68,
+        "batch_s": 426.2989600999863,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/4c717120e2b400d8/75c67fb8c709.wav",
+        "sha256": "a1e47ca14a40a57767df630230fcd183d0b4b1a1444b2d67d0b627f81bf04563",
+        "seconds": 8.32,
+        "batch_s": 234.69514600001276,
+        "review": "PENDING_HUMAN"
+      }
+    ],
+    "F40": [
+      {
+        "path": "studio/a35bba911966e304/reference.wav",
+        "sha256": "ec03d3fdb93fbf1e10a2b88d3c4b0f79e48d97579524693621c05deb4a8ccded",
+        "seconds": 8.32,
+        "batch_s": 144.16120700002648,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/a35bba911966e304/3066b235dbb9.wav",
+        "sha256": "1f38c07838e0bd8a628a146412c5a8451ac58cafa66d09c8f013d3ed693fe0c9",
+        "seconds": 21.28,
+        "batch_s": 426.2989600999863,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/a35bba911966e304/c3328efe303c.wav",
+        "sha256": "7d418c437031114a357a02b28754b1c4006b4191e54a8f0037c9dfef79ab5fda",
+        "seconds": 10.4,
+        "batch_s": 234.69514600001276,
+        "review": "PENDING_HUMAN"
+      }
+    ],
+    "M25": [
+      {
+        "path": "studio/a4b138c5319941e5/reference.wav",
+        "sha256": "063ea6c8352700502bd03bbb2aac7e5d61d5f18e9f19146ff2dcea86ab91cb05",
+        "seconds": 5.6,
+        "batch_s": 144.16120700002648,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/a4b138c5319941e5/8e54511b911f.wav",
+        "sha256": "d5d11002a076b954dbb26744aff5ede88606570592b989fa4bb7d8cf8e931793",
+        "seconds": 18.72,
+        "batch_s": 426.2989600999863,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/a4b138c5319941e5/e781018f1094.wav",
+        "sha256": "1a1aa956dafb66a16fab0dc05d204ae2a19a71b679cdaa3f3aec884043a7c713",
+        "seconds": 10.32,
+        "batch_s": 234.69514600001276,
+        "review": "PENDING_HUMAN"
+      }
+    ],
+    "M40": [
+      {
+        "path": "studio/ab2ffc687aa48778/reference.wav",
+        "sha256": "8607e5184970b42b008a3805747b661a6136cdc528a581658b8dcc11c7fba607",
+        "seconds": 6.4,
+        "batch_s": 144.16120700002648,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/ab2ffc687aa48778/520f4bcc1260.wav",
+        "sha256": "b22d682428098520b1887cf21e768a96814dd91d4c91654091a84f1ec779ea0c",
+        "seconds": 20.72,
+        "batch_s": 426.2989600999863,
+        "review": "PENDING_HUMAN"
+      },
+      {
+        "path": "studio/ab2ffc687aa48778/41400e2e8fb2.wav",
+        "sha256": "8134bd49b964aa88049d41d99bd48445d617c8c2374ad8ef8cfbc57794bd3cad",
+        "seconds": 8.88,
+        "batch_s": 234.69514600001276,
+        "review": "PENDING_HUMAN"
+      }
+    ]
+  },
+  "versions": {
+    "original": {
+      "folder": ".",
+      "seconds": 28.6,
+      "frames": 858,
+      "review": "PENDING_HUMAN",
+      "sha256": {
+        "output/S06.mp4": "451e9abb02542bf0785479c679bc74a8346dd69d559cf9322064a082cd4c6bba",
+        "audio/master.wav": "84b56baf84ef9c41148f3fbc4c25d6f703207629388ff76f60faa39738431b84",
+        "timeline.json": "63f5b7223595d48c5607f3e8f840d87eb206216781edbe67f3fa4bff7695d4dc",
+        "output/S06.srt": "ade2f00bbe83c3ad392004f6dba93a7f51b6988faae381f790b237f3e5a7b255",
+        "overrides.json": "7eeb96f3145a4ec7aae7050399ec6d0e9ba7cf5835588f43f241161f255eebca",
+        "episode.md": "a73246f6dc1627ef54f6bf898f5e88822ddff19853f1e01c3730b93fef380e9c",
+        "audio/index.json": "8a64f750412233f739ba8718796f7dec1d0b07f73b37dda1c3c07e25a7f20ea7",
+        "build.json": "4897249cd876f86b684d0a0fc0a3a0b1ccaed88dfc2f8a05972b2212b42276cc"
+      }
+    },
+    "CustomVoice": {
+      "folder": "versions/20261212-153339-d0c1c7",
+      "seconds": 32.166666666666664,
+      "frames": 965,
+      "review": "PENDING_HUMAN",
+      "sha256": {
+        "output/S06.mp4": "35cdb8dede73ca3bd4f003f605125226343834b2bd938c46ed7b48cfbe32c4af",
+        "audio/master.wav": "31780ba71f886db8319d60e69fa1851f0eeb8b97f953446159b85e62112b4a82",
+        "timeline.json": "7978234ad789cd0597aaca015da645b5aa9e206464913c27178bcc13cdad84f0",
+        "output/S06.srt": "5a64a90cee870a70473c55bdc58849fc1ad68693a70e3bdcefecf145a0055666",
+        "overrides.json": "0a6729fb79df014208796f0d5103c9fd9bced2ff36caa24786603bb682e29459",
+        "episode.md": "a73246f6dc1627ef54f6bf898f5e88822ddff19853f1e01c3730b93fef380e9c",
+        "audio/index.json": "8a64f750412233f739ba8718796f7dec1d0b07f73b37dda1c3c07e25a7f20ea7",
+        "build.json": "f5b50020b071a25c17a6b46d4d00d94f3a63c8c77baab5c79f54e5d4a0d163d9"
+      }
+    },
+    "F40": {
+      "folder": "versions/20261212-155236-3256ad",
+      "seconds": 27.933333333333334,
+      "frames": 838,
+      "review": "PENDING_HUMAN",
+      "sha256": {
+        "output/S06.mp4": "8fbe77ebf53a802ad015a3fb4d5dd8c75f0453726a84b68636cbb7fa36182f1b",
+        "audio/master.wav": "7f0496d521f63730da55612b31179416f6fa987af89ed191dc63c57e88ed5beb",
+        "timeline.json": "b6996deb40ee69230d0fdabe067f5d31f83abb13da794e4aee492e9884271599",
+        "output/S06.srt": "07ec2361447d5df398b705c5d221d075d45adcf47c9ee68dc6a416e2d28ec90b",
+        "overrides.json": "f426902c281a444763b7d1c6e46dac1ef8fc31ee55ad2bb60465f5b42021cfe6",
+        "episode.md": "a73246f6dc1627ef54f6bf898f5e88822ddff19853f1e01c3730b93fef380e9c",
+        "audio/index.json": "ecae11895e9d67f2ffff109244b91233923db4ac9132da3cee95ab4bc61e396d",
+        "build.json": "f195561d5f6791ec39ca99efe63fe4078016ec8f73bb4bed2a6f4b8c0bc3694f"
+      }
+    },
+    "M25": {
+      "folder": ".tools/cold-1797063544836729200/versions/20261212-161912-89657e",
+      "seconds": 26.866666666666667,
+      "frames": 806,
+      "review": "PENDING_HUMAN",
+      "sha256": {
+        "output/S06.mp4": "8bfee6131915eae20969984befcb4d51a273bb56df28655dabfc4e0e7c3798a2",
+        "audio/master.wav": "1c1b0d867a8db16a495b3e2b97a115395c8298cbc3212445ed39e79e83c2b771",
+        "timeline.json": "2a7def471767bd28fb85eca62ccc80369d8136acf880d1eaf2ee9372268ea2e2",
+        "output/S06.srt": "f9f56a4b7cffc2e5ccc905a3463094297404d794d6382a0236af28b3ffc87c7e",
+        "overrides.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "episode.md": "a73246f6dc1627ef54f6bf898f5e88822ddff19853f1e01c3730b93fef380e9c",
+        "audio/index.json": "a553331fe7b4816c5412a1166775b3a332ef64c1b418f4c5422ae13bcee29849",
+        "build.json": "eaf9d79c2c179994d20eb02912c7c972bc1d50cbfdc77df38dd34378dea655ed"
+      }
+    }
+  },
+  "independent_render": {
+    "folder": ".tools/repeatF40",
+    "sha": "8fbe77ebf53a802ad015a3fb4d5dd8c75f0453726a84b68636cbb7fa36182f1b",
+    "seconds": 140.65688889997546
+  }
+}
