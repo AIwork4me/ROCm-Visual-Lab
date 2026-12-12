@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>ROCm Visual Lab · AV Sync</title>
+<link rel="stylesheet" href="/style.css">
+<header><strong>◩　ROCm Visual Lab</strong> <span>EP01　/　S06　·　AV SYNC INSPECTOR</span>
+<small id="status"></small><button id="save">保存调整</button><button id="export">导出草稿</button><button id="movie">成片预览</button></header>
+<main>
+<section class="studio">
+<div class="screen"><svg id="frame" viewBox="0 0 1080 1920"></svg><div id="zone" hidden></div></div>
+<div class="info">
+<strong id="beat"></strong><p id="text"></p><div id="sub"></div><p id="now"></p>
+<div class="tools"><button id="prev">−1 帧</button><button id="play">▶ 播放</button><button id="next">+1 帧</button>
+<select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select> ×</div>
+<p><label><input id="loop" type="checkbox">Beat 循环</label>　<label><input id="safe" type="checkbox">手机安全区</label></p>
+<strong>语音实验　/　Vivian</strong><p id="spoken"></p>
+<div id="ab"></div><button id="regen">重新合成所选版本</button>
+</div></section>
+<aside>
+<strong>事件检查</strong> <select id="events"></select>
+<p id="meta"></p><div id="observed"></div>
+<div class="tools"><button id="cue">试听锚点</button><button id="locate">计划触发</button><button id="verify">人工确认当前位置为锚点</button></div>
+<div class="edit"><label>偏移 ms<input id="offset" type="number"></label><label>持续 ms<input id="duration" type="number"></label>
+<select id="subs"></select><label>字幕起点 ms<input id="at" type="number"></label><label>字幕终点 ms<input id="until" type="number"></label></div>
+<button id="undo">撤销</button><button id="reset">重置事件和字幕</button>
+<p id="issues"></p></aside></main>
+<footer><div class="tools"><strong>时间轴</strong><button id="fit">全片</button><button id="zoomBeat">当前 Beat</button><input type="range" id="zoom" min="1" max="12" step=".1" value="1"><span id="progress">PENDING_HUMAN</span></div>
+<div class="tracks"><div class="names">节拍<br>旁白<br>事件<br>动画<br>字幕</div><div id="scroll"><div id="rail"><canvas id="tracks"></canvas><i id="head"></i></div></div></div></footer>
+<audio id="audio"></audio><audio id="audition"></audio>
+<dialog><button id="close">关闭</button><video controls></video></dialog>
+<script src="/animation.js"></script><script src="/inspector.js"></script></html>
