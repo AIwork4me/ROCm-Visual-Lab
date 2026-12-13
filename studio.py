@@ -7,6 +7,8 @@ import subprocess
 import time
 from pathlib import Path
 
+import accel
+import media
 from voice import RATE, VOICE, digest, gpu_model, load, pcm, rewrite, save, sha
 
 HOME = Path(os.getenv("RVL_STUDIO", "studio")).resolve()
@@ -26,7 +28,8 @@ PRESETS = {
     for line in PRD.splitlines()
     if re.match(r"\| [MF]\d\d ", line)
 }
-DEMO = re.search("“(你有没有想过，为什么 GPU.*)”", PRD)[1]
+_demo = re.search("“(你有没有想过，为什么 GPU.*)”", PRD)
+DEMO = _demo[1] if _demo else "你有没有想过，为什么 GPU 能算得这么快？"  # PRD 2.3.x no longer carries the quote
 REFERENCE = "你有没有想过，为什么矩阵乘法能算得这么快？别急，我们一步一步看。"
 TECH = "在 ROCm 里看 GEMM，16×16×16 对应 4096 MAC，也就是 8192 FLOPs。"
 EXTRA = {
@@ -64,14 +67,14 @@ def record(path, samples, sr, spec, elapsed):
     sf.write(tmp, samples, RATE, format="WAV", subtype="PCM_16")
     # Fixed integrated loudness for A/B. Linear gain and limiter preserve sample count.
     stats = subprocess.run(
-        ["ffmpeg", "-nostats", "-i", tmp, "-af", "ebur128", "-f", "null", "-"],
+        [media.ffmpeg_exe(), "-nostats", "-i", tmp, "-af", "ebur128", "-f", "null", "-"],
         capture_output=True,
         check=True,
     ).stderr
     loud = float(re.findall(rb"I:\s+([\d.-]+) LUFS", stats)[-1])
     subprocess.run(
         [
-            "ffmpeg",
+            media.FF([])[0],
             "-v",
             "error",
             "-y",
@@ -115,15 +118,18 @@ def design(descriptions, progress=print):
     m = model("VoiceDesign")
     import torch
 
-    seed = secrets.randbits(31)
+    seed_env = os.environ.get("RVL_TTS_SEED")
+    seed = int(seed_env) if seed_env else secrets.randbits(31)
     torch.manual_seed(seed)
     progress(f"VoiceDesign 正在合成 {len(descriptions)} 条参考声音")
     start = time.perf_counter()
-    wavs, sr = m.generate_voice_design(
-        text=[REFERENCE] * len(descriptions),
-        instruct=list(descriptions.values()),
-        **PARAMS,
-    )
+    with accel.accelerate(m) as acc:
+        wavs, sr = m.generate_voice_design(
+            text=[REFERENCE] * len(descriptions),
+            instruct=list(descriptions.values()),
+            **PARAMS,
+        )
+        acc.update(role="voice_design_reference")
     m.check_device()
     elapsed = time.perf_counter() - start
     profiles = []
@@ -186,18 +192,23 @@ def spec(p, text, key="", variant="dict"):
 def synth(m, prompts, specs):
     import torch
 
-    seed = secrets.randbits(31)
+    seed_env = os.environ.get("RVL_TTS_SEED")
+    seed = int(seed_env) if seed_env else secrets.randbits(31)
     torch.manual_seed(seed)
     start = time.perf_counter()
-    wavs, sr = m.generate_voice_clone(
-        text=[s["spoken_text"] for s in specs],
-        voice_clone_prompt=prompts,
-        **specs[0]["params"],
-    )
+    with accel.accelerate(m) as acc:
+        wavs, sr = m.generate_voice_clone(
+            text=[s["spoken_text"] for s in specs],
+            voice_clone_prompt=prompts,
+            **specs[0]["params"],
+        )
     m.check_device()
     elapsed = time.perf_counter() - start
     for s in specs:
-        s.update(seed=seed, batch_size=len(specs))
+        s.update(seed=seed, batch_size=len(specs), tts_backend=acc.get("tts_backend"),
+                 tts_backend_reason=acc.get("tts_backend_reason"),
+                 tts_runtime_version=acc.get("tts_runtime_version"),
+                 tts_fallback_count=acc.get("tts_fallback_count", 0))
     return wavs, sr, elapsed
 
 
@@ -240,7 +251,10 @@ def produce(p, beats, force=None):
         raise ValueError("无此 Beat")
     if not pending:
         return
-    print("加载 Base · 共", len(pending), "条", flush=True)
+    batch_env = os.environ.get("RVL_TTS_BATCH")
+    accel_serving = os.environ.get("RVL_TTS_RUNTIME") and os.environ.get("RVL_TTS_BACKEND", "auto") != "official"
+    chunk = int(batch_env) if batch_env else (1 if accel_serving else 4)
+    print("加载 Base · 共", len(pending), "条，批大小", chunk, flush=True)
     # The dedicated worker runs in a version folder. Initialize HIP and
     # the tokenizer in the same project context as the Voice Studio audition.
     folder = Path.cwd()
@@ -250,8 +264,8 @@ def produce(p, beats, force=None):
         condition = prompt(m, p)
     finally:
         os.chdir(folder)
-    for i in range(0, len(pending), 4):
-        keys = list(pending)[i : i + 4]
+    for i in range(0, len(pending), chunk):
+        keys = list(pending)[i : i + chunk]
         specs = [pending[k] for k in keys]
         print("生成旁白", *keys, flush=True)
         wavs, sr, elapsed = synth(m, condition, specs)
