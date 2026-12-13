@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from voice import gpu_model, load, save, sha, rewrite
+from voice import gpu_model, load, rewrite, save, sha
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.getenv("VDS_HOME", HERE / "voice_assets")).resolve()
@@ -348,11 +348,11 @@ def worker(folder):
                 checkpoint()
                 stage(f"正在生成{job['title']} {i + 1}/{len(job['items'])}")
                 if item.get("segment"):
-                    import soundfile as sf
                     import numpy as np
+                    import soundfile as sf
 
                     pieces = re.findall(
-                        r".+?(?:\n+|(?<=。)(?=.{200})|\Z)", item["display_text"], re.S
+                        r".+?(?:\n+|(?<=。)(?=.{200})|\Z)", item["display_text"], re.DOTALL
                     )
                     require(
                         "".join(pieces) == item["display_text"] and len(pieces) > 1,
