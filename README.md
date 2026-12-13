@@ -2,6 +2,8 @@
 
 [旁白研究 · F01 女工程师的技术讲解方式](docs/research/f01/README.md) · 声音描述、三轮听评与复查方法
 
+[伙伴声音投稿](voice-submissions/README.md) · 分享应用场景、适合的声音、描述和 Sample
+
 PRD Lite 2.2.0 · EP01 S06 候选，待人审。[实物与七项反馈](evidence/rvl03r/README.md) · [哈希与设备记录](evidence/rvl03r/manifest.json) · [成片代表帧](evidence/rvl03r/finalsheet.jpg)
 
 在本次 Windows 工作区根目录启动，打开 [本地工作台](http://127.0.0.1:8771)。同一项目只运行一个写入服务。已有工作台时直接打开链接。
