@@ -28,15 +28,13 @@ CODEC = [
     "30",
 ]
 MASTER = AUDIO / "master.wav"
-FF = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+import media
+
+FF = None  # resolved per call via media.FF() — ffmpeg may be configured through env
 
 
 def probe(path):
-    return json.loads(
-        sp.check_output(
-            ["ffprobe", "-v", "error", "-show_streams", "-of", "json", path]
-        )
-    )["streams"]
+    return media.probe(path)
 
 
 def screenshotter(browser, tl):
@@ -96,7 +94,7 @@ def encode(browser, tl, clip):
     hashes = {}
     tmp = clip.with_suffix(".part.mp4")
     with sp.Popen(
-        FF
+        media.FF([])
         + ["-f", "image2pipe", "-framerate", "30", "-vcodec", "png", "-i", "-"]
         + CODEC
         + [tmp],
@@ -140,11 +138,21 @@ def export():
     revision = inputs()
     build = load("build.json", {})
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        try:
+            browser = pw.chromium.launch()
+        except Exception:  # bundled browser missing -> system Edge/Chrome
+            for channel in ("msedge", "chrome"):
+                try:
+                    browser = pw.chromium.launch(channel=channel)
+                    break
+                except Exception:
+                    continue
+            else:
+                raise
         env = {
             "chromium": browser.version,
             "fonts": [sha("C:/Windows/Fonts/" + f) for f in ("msyh.ttc", "msyhbd.ttc")],
-            "ffmpeg": sp.check_output(["ffmpeg", "-version"], text=True).splitlines()[
+            "ffmpeg": sp.check_output([media.ffmpeg_exe(), "-version"], text=True).splitlines()[
                 0
             ],
             "codec": CODEC,
@@ -169,7 +177,7 @@ def export():
     print("合成 H.264 + AAC", flush=True)
     tmp = movie.with_suffix(".part.mp4")
     sp.run(
-        FF
+        media.FF([])
         + [
             "-i",
             clip,
@@ -198,7 +206,7 @@ def export():
         check=True,
     )
     print("验证 · 完整解码、音轨与帧数", flush=True)
-    sp.run(FF + ["-xerror", "-i", tmp, "-f", "null", "-"], check=True)
+    sp.run(media.FF(["-xerror", "-i", tmp, "-f", "null", "-"]), check=True)
     video, audio = probe(tmp)
     assert (
         int(video["nb_frames"]) == tl["samples"] // FRAME
@@ -207,7 +215,7 @@ def export():
     assert abs(float(audio["duration"]) - tl["samples"] / 48000) < 1 / FPS
     import numpy as np
 
-    raw = sp.check_output(FF + ["-i", tmp, "-vn", "-f", "s16le", "-"])
+    raw = sp.check_output(media.FF(["-i", tmp, "-vn", "-f", "s16le", "-"]))
     a, b = np.frombuffer(pcm(MASTER), "<i2"), np.frombuffer(raw, "<i2")
     count = min(len(a), len(b))
     correlation = float(np.corrcoef(a[:count], b[:count])[0, 1])

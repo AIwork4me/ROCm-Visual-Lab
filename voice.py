@@ -72,6 +72,10 @@ def gpu_model(revision=REV, report=AUDIO / "host.json"):
     import torch
     from qwen_tts import Qwen3TTSModel
 
+    import accel
+
+    accel.prepare_attention()
+
     if not torch.version.hip or not torch.cuda.is_available():
         raise RuntimeError("ROCm unavailable, no CPU fallback")
     props = torch.cuda.get_device_properties(0)
