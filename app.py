@@ -289,7 +289,9 @@ def audition(q):
         items = voices.design(styles, stage)
     texts = [(text, q.get("beat", ""), "dict" if q.get("dict") else "raw")]
     if not q.get("uid"):
-        texts.append((voices.TECH if text != voices.TECH else voices.DEMO, "", "dict"))
+        extra = voices.TECH if text != voices.TECH else voices.DEMO
+        if extra:
+            texts.append((extra, "", "dict"))
     voices.auditions(items, texts, stage)
     print("RVL_RESULT", json.dumps([p["id"] for p in items]), flush=True)
 

@@ -26,7 +26,9 @@ PRESETS = {
     for line in PRD.splitlines()
     if re.match(r"\| [MF]\d\d ", line)
 }
-DEMO = re.search("“(你有没有想过，为什么 GPU.*)”", PRD)[1]
+# Lite 2.3 removed the legacy demo. Its absence must not block app import.
+_demo = re.search("“(你有没有想过，为什么 GPU.*)”", PRD)
+DEMO = _demo[1] if _demo else ""
 REFERENCE = "你有没有想过，为什么矩阵乘法能算得这么快？别急，我们一步一步看。"
 TECH = "在 ROCm 里看 GEMM，16×16×16 对应 4096 MAC，也就是 8192 FLOPs。"
 EXTRA = {
