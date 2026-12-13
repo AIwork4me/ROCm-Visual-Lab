@@ -352,7 +352,9 @@ def worker(folder):
                     import soundfile as sf
 
                     pieces = re.findall(
-                        r".+?(?:\n+|(?<=。)(?=.{200})|\Z)", item["display_text"], re.DOTALL
+                        r".+?(?:\n+|(?<=。)(?=.{200})|\Z)",
+                        item["display_text"],
+                        re.DOTALL,
                     )
                     require(
                         "".join(pieces) == item["display_text"] and len(pieces) > 1,

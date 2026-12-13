@@ -131,7 +131,19 @@ def check_params(p):
     )
     require(
         c["language"].lower()
-        in ["auto", "chinese", "english", "japanese", "french", "german", "italian", "korean", "portuguese", "russian", "spanish"],
+        in [
+            "auto",
+            "chinese",
+            "english",
+            "japanese",
+            "french",
+            "german",
+            "italian",
+            "korean",
+            "portuguese",
+            "russian",
+            "spanish",
+        ],
         "语言不可用",
     )
     for k in DEFAULTS:
@@ -204,6 +216,11 @@ def collect():
         persist()
     j.update(load(folder / "progress.json", {}))
     end = load(folder / "end.json")
+    if end and end["state"] == "DONE" and j["done"] < len(j["keys"]):
+        # The final result may have landed between the last read and the end marker.
+        if (folder / f"{j['done']}.json").exists():
+            return collect()
+        end = dict(state="FAILED", message="结果文件缺失，请重试")
     if end:
         j.update(end, elapsed=time.time() - j["start"])
         persist()
@@ -305,6 +322,11 @@ def edit(p, fields):
             require(len(v) == 3 and all(isinstance(t, str) for t in v), "需要三篇文案")
         elif k not in ("params", "count", "seed", "feedback", "scores", "checks"):
             raise ValueError("未知输入")
+        if k == "feedback":
+            require(
+                isinstance(v, dict) and all(isinstance(x, str) for x in v.values()),
+                "反馈应为文字",
+            )
         if k == "scores":
             require(
                 isinstance(v, list)
@@ -342,12 +364,25 @@ def action(q):
     if a == "folder":
         os.startfile(str(ROOT / p.get("folder", "")))
         return
+    if a == "audition":
+        require(p.get("identity"), "请先完成身份固化")
+        if p["status"] == "APPROVED":
+            p = fork(p)
+        p["custom"] = label(q["text"])
+        return identity_action(p, {"action": "extra"})
     if a == "copy":
         return fork(p)
     require(p["status"] != "APPROVED", "正式版本不可修改。请创建新版本")
     if a == "edit":
         fields = q["fields"]
         changed = {k for k, v in fields.items() if p.get(k) != v}
+        if changed == {"dictionary"} and p.get("identity"):
+            d = fields["dictionary"]
+            rules(d)
+            p = fork(p)
+            p["history"].append({"dictionary": p["dictionary"], "time": time.time()})
+            update_dictionary(p, d)
+            return
         if p["candidates"] and changed & {
             "description",
             "text",
@@ -372,6 +407,15 @@ def action(q):
             fresh.update(parent=p["id"], revision=p["revision"] + 1)
             put(fresh)
             p = fresh
+        if changed & {
+            "tests",
+            "transcript",
+            "dictionary",
+            "params",
+            "description",
+            "text",
+        }:
+            state["job"] = {}
         if p.get("confirmed") and "transcript" in changed:
             invalidate(p)
         if "tests" in changed:
@@ -381,6 +425,7 @@ def action(q):
         return edit(p, fields)
     if a == "step":
         n = q["step"]
+        require(type(n) == int, "步骤无效")
         require(
             1 <= n <= 5
             and (n == 1 or p["candidates"])
@@ -401,6 +446,7 @@ def action(q):
         r = pick(p, q["id"])
         if p.get("selected") != r["id"]:
             invalidate(p)
+            state["job"] = {}
             p.update(
                 selected=r["id"], transcript=r["spoken_text"], status="CAST_SELECTED"
             )
@@ -440,9 +486,16 @@ def ui(name: str):
 
 @app.get("/audio/{id}")
 def audio(id: str, listen: bool = False):
+    if not re.fullmatch("[a-f0-9]{24}", id):
+        return JSONResponse({}, 404)
     p = path(id, ".listen.wav" if listen else ".wav")
     if not p.exists():
         return JSONResponse({}, 404)
+    from voice import sha
+
+    meta = load(path(id, ".json"))
+    if meta and sha(p) != (meta.get("listen", {}) if listen else meta).get("sha256"):
+        return JSONResponse({"error": "音频校验失败"}, 409)
     return FileResponse(p, media_type="audio/wav")
 
 
@@ -470,6 +523,7 @@ def view():
                     "revision",
                     "selected",
                     "archived",
+                    "identity",
                 )
             }
             for v in state["voices"].values()
@@ -550,6 +604,7 @@ def launch():
                 stderr=log,
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
+            log.close()
     for i in range(80):
         try:
             with urllib.request.urlopen(URL + "/state", timeout=1) as r:
@@ -570,6 +625,7 @@ def fork(p):
         archived=False,
     )
     new.pop("folder", None)
+    new.pop("approved", None)
     put(new)
     return new
 
@@ -586,7 +642,7 @@ def stale(p, k):
                 scores=p["scores"],
             )
         )
-        p.update(scores=[], repairs={})
+        p.update(scores=[], repairs={}, status="REVIEW_PENDING")
 
 
 def invalidate(p):
@@ -697,6 +753,13 @@ def clone_item(p, text):
     )
 
 
+def update_dictionary(p, d):
+    p.update(dictionary=d, repairs={})
+    for key, r in list(p["results"].items()):
+        if spec(r["display_text"], d)["spoken_text"] != r["spoken_text"]:
+            stale(p, key)
+
+
 def identity_action(p, q):
     a = q["action"]
     k = q.get("key", "0")
@@ -719,6 +782,7 @@ def identity_action(p, q):
     require(p.get("confirmed"), "请先确认参考声音")
     ref = reference(p)
     if a in ("test", "remaining", "extra"):
+        require(p.get("identity"), "请先完成首段身份验证")
         keys = (
             [k]
             if a == "test"
@@ -755,6 +819,7 @@ def identity_action(p, q):
             and type(v["complete"]) == type(v["pause"]) == bool,
             "听审数据无效",
         )
+        require(isinstance(v.get("issue", ""), str), "无效问题记录")
         p["reviews"][k] = v | dict(sha=r["sha256"], time=time.time())
         p.update(status="REVIEW_PENDING", rechecked=False)
     elif a == "repair":
@@ -780,10 +845,15 @@ def identity_action(p, q):
             items[0]["spoken_text"] != items[1]["spoken_text"],
             "朗读没有变化，请核对较长词组或候选拼写",
         )
-        p["repairs"] = dict(term=term, value=value, key=k, sha=r["sha256"])
+        p["repairs"] = dict(term=term, value=value, key=k, pos=pos, sha=r["sha256"])
         submit("Base", items, ["before", "after"], "同句对比", ref)
     elif a == "resolve":
         rep = p["repairs"]
+        require(
+            p["reviews"][rep["key"]]["terms"].get(str(rep["pos"]) + "-" + rep["term"])
+            == 2,
+            "该问题标记已变化，请重新对比",
+        )
         require(
             rep["sha"] == p["results"][rep["key"]]["sha256"]
             and q["decision"] in ("correct", "wrong", "best"),
@@ -808,11 +878,18 @@ def identity_action(p, q):
             d["version"] += "-r" + str(p["revision"] + 1)
         else:
             d[term] = rep["value"]
+            d = {
+                "version": "local-r" + str(p["revision"] + 1),
+                "strategy": "minimal_correction",
+                "validated_voice": p["name"],
+                "preserve_subtitle_original": True,
+                "replacements": d,
+                "verified_passthrough": [],
+                "verified_prosody_rules": {},
+            }
         rules(d)
-        p.update(dictionary=d, revision=p["revision"] + 1, repairs={})
-        for key, r in list(p["results"].items()):
-            if spec(r["display_text"], d)["spoken_text"] != r["spoken_text"]:
-                stale(p, key)
+        p["revision"] += 1
+        update_dictionary(p, d)
     elif a == "recheck":
         require(p["notes"].strip(), "请先写明复审说明")
         p["rechecked"] = True
@@ -820,8 +897,24 @@ def identity_action(p, q):
         require(
             q.get("confirm") is True and summary(p)["ready"], "听审未完成，不能正式保存"
         )
-        for r in p["results"].values():
+        require(
+            ref["sha256"] == p["confirmed"]["sha"]
+            and p["transcript"] == p["confirmed"]["transcript"],
+            "参考或转录已变化",
+        )
+        from vds_engine import hash_text
+
+        for key, r in p["results"].items():
             verify(r)
+            require(
+                r["host"]["ref_sha"] == ref["sha256"]
+                and r["host"]["ref_text_sha"] == hash_text(p["transcript"])
+                and r["host"]["revision"] == REVS["Base"]
+                and r["display_text"] == p["tests"][int(key)]
+                and r["spoken_text"]
+                == spec(r["display_text"], p["dictionary"])["spoken_text"],
+                "声音、词典或文案已变化，需要重新验证",
+            )
         approved = deepcopy(p)
         approved.update(status="APPROVED", approved=time.time())
         approved["folder"] = snapshot(approved)
@@ -951,7 +1044,17 @@ def unpack(raw):
     from vds_engine import MEDIA, hash_text, inspect_audio
 
     allowed = set(
-        ["manifest.json", "voice_description.txt", "reference.wav", "ref_text.txt", "reference_display_text.txt", "pronunciation_dictionary.json", "review.json", "generation_config.json", "SHA256SUMS.txt"]
+        [
+            "manifest.json",
+            "voice_description.txt",
+            "reference.wav",
+            "ref_text.txt",
+            "reference_display_text.txt",
+            "pronunciation_dictionary.json",
+            "review.json",
+            "generation_config.json",
+            "SHA256SUMS.txt",
+        ]
     )
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         names = set(z.namelist())
@@ -1065,6 +1168,7 @@ def unpack(raw):
         tmp.unlink(missing_ok=True)
     ref.pop("listen", None)
     ref.update(info, id=id)
+    save(path(id, ".json"), ref)
     p.update(candidates=[ref], selected=id)
     return p
 
@@ -1072,7 +1176,10 @@ def unpack(raw):
 @app.post("/import")
 async def import_package(req: Request):
     try:
-        raw = await req.body()
+        raw = bytearray()
+        async for chunk in req.stream():
+            require(len(raw) + len(chunk) <= 512 * 1024**2, "身份包超过 512 MiB")
+            raw.extend(chunk)
         with LOCK:
             require(state["job"].get("state") != "RUNNING", "请等待任务完成")
             put(unpack(raw))
