@@ -1,0 +1,421 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  --ink: #132638;
+  --line: #d6dddf;
+  --gray: #5d6b79;
+  --mint: #bcf0df;
+  --teal: #09695c;
+  margin: 0;
+  color: var(--ink);
+  font:
+    15px/1.5 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  background: #f3f4f0;
+}
+header,
+.row,
+.heading,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 14px max(3%, (100% - 1150px)/2);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+.brand b {
+  letter-spacing: -2px;
+  color: #ec522e;
+  margin-right: 8px;
+  font: 900 24px Arial;
+}
+header small {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  margin-left: 6px;
+}
+.spacer {
+  flex: 1;
+}
+main {
+  width: min(1150px, 95%);
+  margin: auto;
+  padding-bottom: 30px;
+}
+.heading {
+  justify-content: space-between;
+  margin: 18px 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+small,
+#help,
+p,
+#state {
+  color: var(--gray);
+  font-size: 13px;
+}
+#episode {
+  font: 700 13px Consolas;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+button,
+.file,
+select,
+input,
+textarea {
+  font: inherit;
+}
+button,
+select,
+.file,
+.link {
+  color: inherit;
+  font-size: 14px;
+  background: white;
+  cursor: pointer;
+  border-radius: 9px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+button:disabled,
+select:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+a {
+  color: var(--teal);
+  text-underline-offset: 4px;
+}
+button:hover,
+.file:hover {
+  border-color: var(--teal);
+}
+.primary,
+#new,
+#play {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.primary:hover,
+#play:hover,
+#new:hover {
+  background: #214d54;
+}
+#history {
+  max-width: 310px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(380px, 1fr);
+  gap: 18px;
+}
+.panel {
+  background: white;
+  border: 1px solid #e0e3df;
+  box-shadow: 0 2px 6px #172b3810;
+  border-radius: 17px;
+  padding: 18px;
+  min-width: 0;
+}
+.editor {
+  padding: 0;
+  overflow: hidden;
+}
+nav {
+  border-bottom: 1px solid var(--line);
+  background: #fcfcfa;
+  gap: 0;
+}
+nav button {
+  border: 0;
+  background: none;
+  border-radius: 0;
+  padding: 16px 6px;
+  flex: 1;
+}
+nav button[aria-pressed="true"] {
+  color: var(--teal);
+  box-shadow: inset 0 -3px var(--teal);
+  background: #edf9f5;
+}
+.pane {
+  padding: 18px;
+  display: grid;
+  gap: 13px;
+}
+.pane > * {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  background: #fcfcfa;
+  color: inherit;
+  padding: 12px;
+  line-height: 1.65;
+  border-radius: 9px;
+  height: 112px;
+  font:
+    14px/1.64 Consolas,
+    "Microsoft YaHei",
+    monospace;
+}
+#script {
+  height: clamp(320px, 44vh, 566px);
+}
+details {
+  padding: 9px;
+  background: #f5f7f7;
+  border-radius: 8px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+details label {
+  display: block;
+  margin: 10px 0;
+}
+input {
+  accent-color: var(--teal);
+}
+input[type="file"] {
+  font-size: 13px;
+  max-width: 210px;
+  margin-left: 6px;
+}
+#list {
+  height: clamp(180px, 28vh, 384px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.shot {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #e7eded;
+  display: grid;
+  grid-template-columns: 57px 1fr auto;
+  text-align: left;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 0;
+  align-items: center;
+}
+.shot span,
+.pill {
+  font-size: 13px;
+  color: var(--teal);
+  font-weight: 500;
+}
+.shot small {
+  font-family: Consolas;
+}
+.shot:hover {
+  background: #f5f9f8;
+}
+button[aria-pressed="true"],
+.pill {
+  color: #0f5d50;
+  background: #def7ec;
+}
+.pill {
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+#spoken {
+  min-height: 48px;
+  font-size: 14px;
+}
+#cue {
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#shift {
+  font: 700 15px Consolas;
+  min-width: 74px;
+  text-align: center;
+}
+#notice {
+  padding: 11px 18px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #fff3c8;
+  overflow-wrap: anywhere;
+}
+#notice.bad {
+  background: #ffe1dc;
+  color: #8c332d;
+}
+.viewer {
+  background: #192d3e;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.viewer small,
+.viewer label {
+  color: #d3e1ed;
+}
+.viewer select,
+.viewer button {
+  font-size: 13px;
+  color: #fff;
+  background: #253e51;
+  border-color: #496070;
+  padding: 7px 12px;
+}
+.viewer #play {
+  background: #ffda46;
+  color: #152d3f;
+}
+.control {
+  justify-content: center;
+}
+.stage {
+  position: relative;
+  width: min(100%, clamp(258px, 30vh, 420px));
+  margin: auto;
+  aspect-ratio: 9/16;
+}
+#art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+}
+#empty {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background: #21394c;
+}
+#guide {
+  position: absolute;
+  inset: 6% 11% 18% 7%;
+  border: 2px dashed #e74528;
+  pointer-events: none;
+}
+.timeline {
+  margin-top: 16px;
+}
+#tracks {
+  width: 100%;
+  height: 122px;
+  cursor: crosshair;
+  display: block;
+  margin-top: 8px;
+}
+#phase {
+  font-size: 12px;
+}
+#output {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+#output p,
+#output video {
+  grid-column: 1/-1;
+}
+#output video {
+  height: 330px;
+  max-width: 100%;
+  margin: auto;
+  background: var(--ink);
+}
+.link {
+  text-align: center;
+  text-decoration: none;
+}
+#checklist {
+  white-space: pre-line;
+  color: var(--teal);
+  max-height: 180px;
+  overflow: auto;
+}
+#now {
+  font-family: Consolas;
+}
+@media (max-width: 885px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+  .viewer {
+    grid-row: 1;
+  }
+  header small {
+    display: none;
+  }
+  .pane {
+    padding: 12px;
+  }
+  .heading {
+    margin: 10px 0;
+  }
+  #history {
+    max-width: 52vw;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  #help {
+    display: none;
+  }
+  .stage {
+    width: min(78%, 300px);
+  }
+  button,
+  .file,
+  .viewer button,
+  .viewer select {
+    font-size: 13px;
+    padding: 8px 9px;
+  }
+}
+
+#example {
+  min-width: 0;
+  flex: 1;
+  font:
+    14px Consolas,
+    "Microsoft YaHei";
+}
+#detail {
+  color: var(--teal);
+}

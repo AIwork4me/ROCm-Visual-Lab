@@ -1,4 +1,8 @@
-# ROCm Visual Lab · RVL03R
+# ROCm Visual Lab
+
+**竖屏短片试用**　双击 [start.bat](start.bat)，打开 [本机工作台](http://127.0.0.1:8793/)。[制作指南](shorts/guide.md) · [EP02 分镜](shorts/examples/EP02.md) · [新一期示范稿](shorts/examples/template.md)
+
+## RVL03R 历史切片
 
 [旁白研究 · F01 女工程师的技术讲解方式](docs/research/f01/README.md) · 声音描述、三轮听评与复查方法
 

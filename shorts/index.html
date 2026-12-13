@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>ROCm Visual Lab · 短片工作台</title>
+    <link rel="stylesheet" href="/ui/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><b>///</b> ROCm Visual Lab</div>
+      <small>短片工作台</small>
+      <div class="spacer"></div>
+      <a href="/ui/guide.md" target="_blank">制作指南 ↗</a
+      ><select id="history" aria-label="已保存版本"></select
+      ><button id="new">＋ 新一期</button>
+    </header>
+    <main>
+      <div class="heading">
+        <section>
+          <small id="episode">ROCm　/　SHORTS</small>
+          <h1 id="title">分镜生产线</h1>
+        </section>
+        <span id="state"></span>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div class="work">
+        <section class="panel editor">
+          <nav>
+            <button id="edit">01　分镜稿</button
+            ><button id="inspect">02　对齐预览</button
+            ><button id="release">03　成片</button>
+          </nav>
+          <div id="editbox" class="pane">
+            <div class="row">
+              <strong>粘贴或导入 Markdown</strong>
+              <div class="spacer"></div>
+              <label class="file"
+                >导入 .md<input
+                  hidden
+                  id="import"
+                  type="file"
+                  accept=".md,.txt" /></label
+              ><button id="download">另存</button>
+            </div>
+            <div class="row">
+              <small>每行旁白对应一句字幕。选一种画法查看写法。</small>
+              <select id="example" aria-label="画法示例">
+                <option>提问 | 1,000,000 | 只改一个地方</option>
+                <option>
+                  实测 | x = torch.ones( | 1_000_000, | device="cuda") | Radeon
+                </option>
+                <option>格子 | FP32 | 4 | 4,000,000 B</option>
+                <option>数轴 | 2048 | 2049 | 2050 | 2048</option>
+                <option>对比 | FP32 | FP16</option>
+                <option>步幅 | 1 | 2 | 3</option>
+                <option>流程 | 建张量 | 改位数 | 比较结果</option>
+                <option>总结 | 看形状 | 看类型 | 算字节</option></select
+              ><button id="insert">插入到光标</button>
+            </div>
+            <textarea
+              spellcheck="false"
+              id="script"
+              aria-label="分镜稿"
+            ></textarea>
+            <details>
+              <summary>声音与词典　·　沿用当前版本</summary>
+              <label
+                >Voice Description<input
+                  type="file"
+                  id="inVoice"
+                  accept=".txt" /></label
+              ><textarea id="voice" aria-label="声音描述"></textarea>
+              <label
+                >已确认发音词典<input
+                  type="file"
+                  id="inDict"
+                  accept=".json" /></label
+              ><textarea id="dictionary" aria-label="发音词典"></textarea>
+              <button id="all">全片重新录制</button>
+            </details>
+            <div class="row">
+              <button id="check">检查分镜</button
+              ><button class="primary" id="build">生成预览 →</button>
+            </div>
+            <div id="checklist"></div>
+          </div>
+          <div class="pane" id="inspectbox" hidden>
+            <div class="row">
+              <strong>点分镜，从这里听</strong>
+              <div class="spacer"></div>
+              <span class="pill">时间为估算</span>
+            </div>
+            <div id="list"></div>
+            <div class="row">
+              <b id="where"></b>
+              <div class="spacer"></div>
+              <button id="loop">循环本镜</button
+              ><button id="repair">只重录本镜</button>
+            </div>
+            <p id="spoken"></p>
+            <small id="detail"></small>
+            <div class="row">
+              <select id="cue" aria-label="选择字幕或事件"></select
+              ><button id="jump">听前后</button>
+            </div>
+            <div class="row">
+              <button id="left">提前 0.1 秒</button
+              ><output id="shift">0 ms</output
+              ><button id="right">推后 0.1 秒</button
+              ><button id="undo">撤销</button>
+            </div>
+            <div class="row">
+              <button id="reset">重置此项</button>
+              <div class="spacer"></div>
+              <button id="save" class="primary">保存为新版</button>
+            </div>
+          </div>
+          <div id="releasebox" class="pane" hidden>
+            <h2>导出竖屏短片</h2>
+            <p>
+              导出前，先听中英术语和数字，确认动画跟得上讲解。画面已包含字幕，另存的
+              SRT 供编辑使用。
+            </p>
+            <button id="render" class="primary">导出 MP4 草稿</button>
+            <div id="output"></div>
+            <p>成片保存在本机。手机审阅和发布由你完成。</p>
+          </div>
+        </section>
+        <section class="panel viewer">
+          <div class="row">
+            <b>9:16　实时预览</b>
+            <div class="spacer"></div>
+            <label><input id="safe" type="checkbox" /> 安全区</label>
+          </div>
+          <div class="stage">
+            <canvas id="art" width="1080" height="1920"></canvas>
+            <div id="guide" hidden></div>
+            <span id="empty">先生成旁白，再看动画</span>
+          </div>
+          <audio id="sound" preload="auto"></audio>
+          <div class="row control">
+            <button id="play">▶ 播放</button><button id="prev">−1 帧</button
+            ><button id="next">+1 帧</button
+            ><select id="speed" aria-label="语速">
+              <option>0.5</option>
+              <option>0.75</option>
+              <option selected>1</option>
+              <option>1.25</option>
+              <option>1.5</option>
+              <option>2</option>
+            </select>
+          </div>
+          <div class="row">
+            <small id="now"></small>
+            <div class="spacer"></div>
+            <small id="phase"></small>
+          </div>
+        </section>
+      </div>
+      <div class="panel timeline">
+        <div class="row">
+          <strong>声音时间轴</strong
+          ><span id="help">点击任意位置跳转 · 空格播放 · 左右逐帧</span>
+        </div>
+        <canvas id="tracks" width="1900" height="244"></canvas>
+      </div>
+    </main>
+    <script src="/ui/art.js"></script>
+    <script src="/ui/draw.js"></script>
+    <script src="/ui/app.js"></script>
+  </body>
+</html>
