@@ -88,7 +88,7 @@ function render(){
  showJob()
  if(!p.candidates.some(v=>v.id===choice))choice=p.selected
  $('article').innerHTML=library?voices():`<div class="eyebrow">第 ${s} 步 / 共 5 步</div><h1>${s===5&&data.ready?'你的专属讲解者已经准备好了。':titles[s-1]}</h1><p>${hints[s-1]}</p>`+[setup,cast,fix,review,finish][s-1]()
- if(s===1&&!library)seeds()
+ if(s===1&&!library)seeds();if(s===4&&!library)repairPanel()
  if(busy)$$('article button,article input,article textarea,article select,nav button,#library').forEach(el=>el.disabled=true)
 }
 document.addEventListener('play',e=>$$('audio').forEach(x=>{if(x!==e.target)x.pause()}),true)
@@ -146,4 +146,103 @@ document.addEventListener('click',async e=>{
  }catch(e){error(e)}finally{sending=false}
 })
 
-function fix(){} function review(){} function finish(){} function voices(){} function extraAction(q){return q} function reviewInput(){} refresh().catch(error)
+function fix(){
+ return prepare('Base')+'<b>原创合成参考 · 原始 WAV</b>'+audio(p.selected)+field('name','声音名称',p.name)+
+ '<label for="transcript">实际参考朗读文本 · 仅按听到的内容校正转录</label>'+area('transcript',p.transcript,4)+
+ '<small>有漏读或读音错误时，请返回重选。固化后会自动生成第一篇新稿，供你对照试听。</small>'+
+ ['我喜欢这个声音','参考音频清晰、完整，没有明显发音问题','参考文本与实际听到的内容一致'].map((s,i)=>check('confirm'+i,s,!!p.confirmed)).join('')+
+ footer(p.identity?'resume':'fix',p.identity?'继续验证':'固化声音')
+}
+function ratings(){
+ const v=p.reviews[tab]||{},r=p.results[tab]
+ if(!r)return ''
+ let i=0,items='',bad=[]
+ for(const [t,positions] of Object.entries(data.hits[tab])){
+ for(const pos of positions){
+ const key=pos+'-'+t,x=v.terms?.[key]||0
+ items+=`<div class="row line"><b>${esc(t)} · 第 ${pos+1} 字</b><span data-term="${key}">${select('term'+i,['未试听','正确','读错'],x)}</span></div>`
+ if(x===2)bad.push(key)
+ i++
+ }}
+ return `<div id="rating">${['听起来还是同一位讲解者吗？','声音自然、舒服，愿意继续听吗？','专业术语与停顿都正确吗？'].map((t,i)=>row(t+select('answer'+i,['未试听','满意','需要优化'],v.answers?.[i]||0))).join('')}
+ ${check('pause','已核对语义停顿',v.pause)}
+ ${check('complete','全文听完，无漏读、重复、截断、音色突变等未解决问题',v.complete)}
+ ${field('issue','问题时间与说明',v.issue||'')}
+ ${detail('逐次核对术语与停顿 · '+i+' 处',items+'<div id="repair"></div>')}
+ </div>`
+}
+function repairPanel(){
+ const target=$('#repair');if(!target)return
+ target.innerHTML=$$('[data-term]').filter(x=>x.firstChild.value==='2').map(x=>{
+ const k=x.dataset.term,t=k.split('-')[1],d=p.dictionary
+ return `<div class="box">${esc(t)} → ${esc(d.replacements?.[t]||d.verified_prosody_rules?.[t]||d[t]||t)}${field('try'+parseInt(k),'候选读法','')}${btn('repair','生成同句 A/B','',k)}</div>`
+ }).join('')
+}
+function review(){
+ const r=p.results[tab],rep=p.repairs,done=Object.keys(p.results).length
+ return prepare('Base')+'<strong>参考 · '+esc(p.name)+'</strong>'+audio(p.selected)+
+ '<div class="buttons">'+['A 短篇科普','B 技术讲解','C 全量长稿'].map((t,i)=>btn('tab',t+(p.results[i]?' · '+p.results[i].seconds.toFixed(1)+' 秒':''),tab===i?'on':'',i)).join('')+'</div>'+
+ (r?audio(r.id)+detail('实际朗读文本 · '+(r.mode||'单次合成'),pre(r.spoken_text)+pre(r.trace||r.parts))+ratings():'<div class="notice">本篇待生成。可按顺序生成剩余篇目，也可以只生成本篇。</div>')+
+ detail('编辑测试文案与单篇重试',area('testtext',p.tests[tab],6)+'<small>修改后仅本篇需要重审。长稿先尝试单次合成。失败或漏读时，可按自然段重试。</small>'+btn('test',r?'重新生成本篇':'生成本篇')+(tab===2?btn('segment','按段重试'):''))
+ +(rep.before&&rep.after?`<section class="box"><b>${esc(rep.term)} · 原读法与 ${esc(rep.value)}</b>A ${audio(rep.before.id)}B ${audio(rep.after.id)}<small>候选 B 听起来如何？仅选择最优时才更新词典。</small>${btn('resolve','正确','','correct')+btn('resolve','错误','','wrong')+btn('resolve','最优，更新词典','','best')} ${esc(rep.decision)}</section>`:'')+
+ `<small>已覆盖 ${data.covered}/32 项，已核对 ${data.passed} 项（31 个术语和 1 项停顿）。未试听不会通过。</small>`+
+ detail('高级评分（选填）'+(data.score===null?'':' · '+data.score.toFixed(1)+' / 100'),['真人自然度 20%','知性 15%','沉浸 20%','中英切换 10%','节奏 10%','音色一致性 15%','感染力 10%'].map((t,i)=>field('score'+i,t,p.scores[i]??'')).join('')+btn('score','保存七项评分')+field('notes','复审说明',p.notes)+btn('recheck','我已再次复审'))+
+ (done<3?btn('next','先查看保存条件','link'):'')+
+ footer(done<3?'remaining':'next',done<3?'生成剩余新稿':'查看保存条件')
+}
+function finish(){
+ const locked=p.status==='APPROVED'
+ return audio(p.selected)+(locked?'<h2>'+esc(p.name)+' · 已批准</h2>'+esc(p.purpose):field('name','声音名称',p.name)+field('purpose','用途',p.purpose)+field('notes','备注',p.notes))+
+ `<div class="box">版本 v${p.revision}　发音词典 ${esc(p.dictionary.version||'自定义')}　已核对 ${data.passed}/32 项
+ <p>${esc(data.todo.join(' · ')||'参考、新稿与术语听审已完成')}</p>
+ <small>保存位置 · ${esc(data.root)}\${esc(p.folder||'workspace.json')}</small></div>`+
+ detail('模型与审阅历史',pre(data.revs)+pre(p.history))+
+ '<div class="buttons">'+btn('folder','打开资产目录')+btn('export','导出声音身份包','','identity')+btn('export','导出设计规格','','spec')+'</div><small>设计规格只复用描述和发音，不能保证固定人物声音。身份包仅供本工具使用，视频工作台尚未接入 Base。</small>'+
+ (locked?btn('copy','创建新版本','primary'):footer('approve','保存正式声音',!data.ready))
+}
+function voices(){
+ return '<h1>我的声音</h1><div class="buttons">'+btn('new','创建新声音','primary')+btn('file','导入身份包','','identity')+btn('back','返回向导')+'<input id="search" placeholder="搜索名称"></div>'+
+ data.lib.slice().reverse().map(x=>`<section class="box library"><strong>${esc(x.name)} · v${x.revision}</strong>　${x.archived?'已归档 · ':''}${x.status==='APPROVED'?'人工批准':'草稿 · 待听审'} · 第 ${x.step} 步
+ ${x.selected?audio(x.selected):''}<div class="buttons">${btn('open','打开','',x.id)+btn('duplicate','创建新版本','link',x.id)+btn('toggle',x.archived?'取消归档':'归档','link',x.id)}
+ ${x.selected?btn('package','导出身份包','link',x.id):''}</div></section>`).join('')+
+ (p.identity?detail('用当前声音生成新试听 · '+p.name,area('custom',p.custom||'',3)+btn('extra','生成试听')+(p.extras||[]).map(x=>audio(x.id)).join('')):'')
+}
+function reviewInput(el){
+ if(el.id==='testtext'){
+ const t=p.tests.slice();t[tab]=el.value;edit({tests:t})
+ }
+ if(el.closest('#rating')){
+ const r=p.results[tab]
+ const terms=Object.fromEntries($$('[data-term]').map(x=>[x.dataset.term,+x.firstChild.value]))
+ const review={answers:[0,1,2].map(i=>+$('#answer'+i).value),pause:$('#pause').checked,complete:$('#complete').checked,issue:$('#issue').value,terms}
+ if(el.id.startsWith('term'))repairPanel()
+ saving=saving.catch(()=>{}).then(async()=>{await post({action:'review',key:String(tab),review,sha:r.sha256});await read()})
+ saving.catch(error)
+ }
+}
+document.addEventListener('input',e=>{if(e.target.id==='search')$$('.library').forEach(x=>x.hidden=!x.textContent.includes(e.target.value))})
+async function extraAction(q,v){
+ const a=q.action
+ if(a==='back'){library=false;render();return}
+ if(a==='fix'){q.confirm=[0,1,2].map(i=>$('#confirm'+i).checked);tab=0}
+ if(a==='tab'){tab=+v;render();return}
+ if(a==='resume'||a==='next')return {action:'step',step:a==='next'?5:4}
+ if(a==='test'||a==='segment')return {action:'test',key:String(tab),segment:a==='segment'}
+ if(a==='score')return {action:'edit',fields:{scores:Array.from({length:7},(_,i)=>Number($('#score'+i).value||'NaN'))}}
+ if(a==='repair')return {action:a,key:String(tab),term:v.split('-')[1],pos:parseInt(v),value:$('#try'+parseInt(v)).value}
+ if(a==='resolve'){if(v==='best'&&!confirm('确认已试听，更新词典并重新验证受影响的文案？'))return;q.decision=v}
+ if(a==='approve'){if(!confirm('我已亲自完成所有试听，确认名称及正式保存。此版本将不可修改。'))return;q.confirm=true}
+ if(['duplicate','toggle','package'].includes(a)){
+ await post({action:'open',id:v});await read()
+ if(a==='duplicate')return {action:'copy'}
+ if(a==='toggle')return {action:'archive'}
+ }
+ if(a==='export'||a==='package'){
+ const r=await post({action:'export',kind:a==='package'?'identity':v})
+ window.location.href='/download/'+r.id
+ return
+ }
+ return q
+}
+refresh().catch(error)
+

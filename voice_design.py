@@ -192,6 +192,7 @@ def collect():
             if k in p["results"]:
                 stale(p, k)
             p["results"][k] = r
+            p["identity"] = True
             p.update(
                 step=4,
                 status="IDENTITY_READY"
@@ -303,6 +304,17 @@ def edit(p, fields):
             require(len(v) == 3 and all(isinstance(t, str) for t in v), "需要三篇文案")
         elif k not in ("params", "count", "seed", "feedback", "scores", "checks"):
             raise ValueError("未知输入")
+        if k == "scores":
+            require(
+                isinstance(v, list)
+                and (
+                    not v
+                    or len(v) == 7
+                    and all(type(n) == int and 0 <= n <= 100 for n in v)
+                ),
+                "评分需七项 0–100 分",
+            )
+            p["rechecked"] = False
         p[k] = v
     check_params(p)
 
@@ -545,8 +557,274 @@ def launch():
     raise RuntimeError("本地服务未启动，请查看 voice_assets/service.log")
 
 
+def fork(p):
+    new = deepcopy(p)
+    new.update(
+        id=uid(),
+        parent=p["id"],
+        revision=p["revision"] + 1,
+        status="DRAFT",
+        archived=False,
+    )
+    new.pop("folder", None)
+    put(new)
+    return new
+
+
+def stale(p, k):
+    r = p["results"].pop(k, None)
+    if r:
+        p["history"].append(
+            dict(
+                status="STALE",
+                key=k,
+                result=r,
+                review=p["reviews"].pop(k, {}),
+                scores=p["scores"],
+            )
+        )
+        p.update(scores=[], repairs={})
+
+
+def invalidate(p):
+    for k in list(p["results"]):
+        stale(p, k)
+    if p.get("confirmed"):
+        p["history"].append(
+            dict(
+                status="STALE",
+                ref=p["selected"],
+                transcript=p["transcript"],
+                confirmed=p["confirmed"],
+            )
+        )
+        p["revision"] += 1
+    p.update(
+        confirmed=None,
+        identity=False,
+        checks=[],
+        repairs={},
+        extras=[],
+        status="CAST_SELECTED",
+    )
+
+
+def occurrences(text):
+    return {
+        term: [
+            m.start()
+            for m in re.finditer(
+                r"(?<![a-zA-Z0-9_])" + re.escape(term) + r"(?![a-zA-Z0-9_])", text
+            )
+        ]
+        for term in TERMS
+        if term in text
+        and re.search(
+            r"(?<![a-zA-Z0-9_])" + re.escape(term) + r"(?![a-zA-Z0-9_])", text
+        )
+    }
+
+
 def summary(p):
-    return {}
+    covered = set()
+    todo = []
+    hits = {}
+    passed = set()
+    bad = set()
+    if not p["name"].strip():
+        todo.append("填写声音名称")
+    if not p.get("confirmed") or not p.get("identity"):
+        todo.append("确认参考与固化身份")
+    for k in "012":
+        title = "ABC"[int(k)]
+        r = p["results"].get(k)
+        if not r:
+            todo.append("生成新稿 " + title)
+            continue
+        v = p["reviews"].get(k, {})
+        if (
+            v.get("answers") != [1, 1, 1]
+            or not v.get("complete")
+            or not v.get("pause")
+            or v.get("sha") != r["sha256"]
+        ):
+            todo.append(title + " 听审与完整性")
+        hits[k] = occurrences(r["display_text"])
+        for term, positions in hits[k].items():
+            covered.add(term)
+            if all(
+                v.get("terms", {}).get(str(pos) + "-" + term) == 1 for pos in positions
+            ):
+                passed.add(term)
+            else:
+                bad.add(term)
+    if len({r["spoken_text"].strip() for r in p["results"].values()}) < 3:
+        todo.append("三篇不同的新稿")
+    passed -= bad
+    if bad:
+        todo.append(f"{len(bad)} 项术语或停顿待逐次核对")
+    if len(covered) < len(TERMS):
+        todo.append("未覆盖 " + "、".join(t for t in TERMS if t not in covered))
+    score = None
+    if p["scores"]:
+        score = (
+            sum(
+                x * w
+                for x, w in zip(p["scores"], [20, 15, 20, 10, 10, 15, 10], strict=True)
+            )
+            / 100
+        )
+        if score < 90 and not (p.get("rechecked") and p["notes"].strip()):
+            todo.append("评分低于建议值 90，请记录说明并复审")
+    return dict(
+        ready=not todo,
+        todo=todo,
+        hits=hits,
+        passed=len(passed),
+        covered=len(covered),
+        score=score,
+    )
+
+
+def clone_item(p, text):
+    return spec(text, p["dictionary"]) | dict(
+        params=defaults("Base")
+        | dict(language=p["params"]["language"], non_streaming_mode=True),
+        seed=42,
+    )
+
+
+def identity_action(p, q):
+    a = q["action"]
+    k = q.get("key", "0")
+    if a == "fix":
+        require(
+            q.get("confirm") == [True] * 3 and p["name"].strip(),
+            "请填写名称并完成三项试听确认",
+        )
+        ref = reference(p)
+        require(available("Base"), "请准备 Base 模型")
+        p["confirmed"] = dict(
+            time=time.time(),
+            sha=ref["sha256"],
+            original=ref["spoken_text"],
+            transcript=p["transcript"],
+            checks=q["confirm"],
+        )
+        submit("Base", [clone_item(p, p["tests"][0])], ["0"], "新稿 A", ref)
+        return
+    require(p.get("confirmed"), "请先确认参考声音")
+    ref = reference(p)
+    if a in ("test", "remaining", "extra"):
+        keys = (
+            [k]
+            if a == "test"
+            else ["extra"]
+            if a == "extra"
+            else [i for i in "012" if i not in p["results"]]
+        )
+        require(
+            keys and all(i in ("0", "1", "2", "extra") for i in keys),
+            "请选择要重试的新稿",
+        )
+        items = [
+            clone_item(p, p["custom"] if i == "extra" else p["tests"][int(i)])
+            | dict(segment=q.get("segment", False))
+            for i in keys
+        ]
+        submit("Base", items, keys, "新文案", ref)
+    elif a == "review":
+        r = p["results"][k]
+        require(q["sha"] == r["sha256"], "音频已更新，请重新试听")
+        v = q["review"]
+        allowed = {
+            str(pos) + "-" + term
+            for term, positions in occurrences(r["display_text"]).items()
+            for pos in positions
+        }
+        require(
+            v["terms"].keys() <= allowed
+            and len(v["answers"]) == 3
+            and all(
+                type(n) == int and n in (0, 1, 2)
+                for n in [*v["terms"].values(), *v["answers"]]
+            )
+            and type(v["complete"]) == type(v["pause"]) == bool,
+            "听审数据无效",
+        )
+        p["reviews"][k] = v | dict(sha=r["sha256"], time=time.time())
+        p.update(status="REVIEW_PENDING", rechecked=False)
+    elif a == "repair":
+        r = p["results"][k]
+        term = label(q["term"])
+        pos = q["pos"]
+        require(
+            pos in occurrences(r["display_text"]).get(term, [])
+            and p["reviews"][k]["terms"][str(pos) + "-" + term] == 2,
+            "请先标记错误位置",
+        )
+        d = rules(p["dictionary"])
+        value = label(q["value"])
+        t = r["display_text"]
+        start = max(t.rfind(c, 0, pos) for c in "。？！\n") + 1
+        end = min([n + 1 for c in "。？！\n" if (n := t.find(c, pos)) >= 0] or [len(t)])
+        context = t[start:end]
+        items = [
+            spec(context, m) | dict(seed=r["seed"], params=r["params"])
+            for m in (d, d | {term: value})
+        ]
+        require(
+            items[0]["spoken_text"] != items[1]["spoken_text"],
+            "朗读没有变化，请核对较长词组或候选拼写",
+        )
+        p["repairs"] = dict(term=term, value=value, key=k, sha=r["sha256"])
+        submit("Base", items, ["before", "after"], "同句对比", ref)
+    elif a == "resolve":
+        rep = p["repairs"]
+        require(
+            rep["sha"] == p["results"][rep["key"]]["sha256"]
+            and q["decision"] in ("correct", "wrong", "best"),
+            "请重新试听",
+        )
+        for name in ["before", "after"]:
+            verify(rep[name])
+        rep.update(decision=q["decision"], time=time.time())
+        p["history"].append(dict(comparison=deepcopy(rep), dictionary=p["dictionary"]))
+        if q["decision"] != "best":
+            return
+        d = deepcopy(p["dictionary"])
+        term = rep["term"]
+        if "version" in d:
+            if term in d["verified_passthrough"]:
+                d["verified_passthrough"].remove(term)
+            d[
+                "verified_prosody_rules"
+                if term in d["verified_prosody_rules"]
+                else "replacements"
+            ][term] = rep["value"]
+            d["version"] += "-r" + str(p["revision"] + 1)
+        else:
+            d[term] = rep["value"]
+        rules(d)
+        p.update(dictionary=d, revision=p["revision"] + 1, repairs={})
+        for key, r in list(p["results"].items()):
+            if spec(r["display_text"], d)["spoken_text"] != r["spoken_text"]:
+                stale(p, key)
+    elif a == "recheck":
+        require(p["notes"].strip(), "请先写明复审说明")
+        p["rechecked"] = True
+    elif a == "approve":
+        require(
+            q.get("confirm") is True and summary(p)["ready"], "听审未完成，不能正式保存"
+        )
+        for r in p["results"].values():
+            verify(r)
+        approved = deepcopy(p)
+        approved.update(status="APPROVED", approved=time.time())
+        approved["folder"] = snapshot(approved)
+        put(approved)
+    else:
+        raise ValueError("未知操作")
 
 
 if __name__ == "__main__":
