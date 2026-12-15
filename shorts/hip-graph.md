@@ -23,10 +23,29 @@
 python shorts/examples/verify_graph.py
 python -m unittest discover
 .\start.bat --test
-python shorts/check_graph.py 20261215-131605-1d29cec1
+python shorts/check_graph.py 20261215-140155-ba4cba71
 ```
 
 请在可用的本地 Python 环境中运行，确保 FFmpeg 在 PATH 中。最后一步需要先生成预览并导出，换成本机实际版本号。
+
+## 2026-12-15 发布文案与首用体验
+
+基线 5879a5e · PRD Lite 2.3.1 · RVL05 短片试用。R01、R05、R08–R10、R12、R15 / A01、A04、A06–A10、A13 中涉及短片的部分。用户认可本期封面、成片和发布文案，要求后续保持一致。此前导出缺少发布文案，新安装 Studio 的默认目录也未被启动器识别。
+
+- PASS。新版本为 `output/shorts/20261215-140155-ba4cba71/`。在原有 Windows 11、Radeon 860M 环境复用全部九镜。追加发布段落，混音和时间轴重建 0.75 秒，已校验原片复用、完整解码及打包 8.51 秒。主 WAV、双封面及 MP4 与上版哈希相同。2,819 帧，93.967 秒，AAC 与原音轨相关系数 0.999995。未重跑 TTS。
+- PASS。12 项单元测试。验证标题、正文和仓库随例稿切换，正文不进入配音或字幕。改封面、音轨、绘图引擎或损坏源 MP4 时不复用原片。浏览器复查 18 个事件、44 条字幕、前 5 秒回放停止、双封面、复制内容、修改定位、390 / 768 / 1360 像素布局。复制测试使用隔离的剪贴板。素材包内 8 个文件逐字节核对。
+- PASS。两份 Git 归档解压到相邻目录，使用本机已装的 Python 环境、Base 权重和视频工具，检查首次加载、未合成时的封面与文案、错误恢复。将 2.95x 改为 7.95x 会在录音前定位到第 111 行。离线演示直接从浏览器打开，82 个抽样帧与本机预览的画面和事件状态一致。
+- NOT_RUN。全新系统安装驱动和依赖、其他 GPU、历史 WMMA 故障注入及 EP01/EP02 全片。PENDING_HUMAN。手机和平台最终审阅。无自动发布。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| video.mp4 | 66489a07b0b1ecfec31c791d5754297c466da4d30d437c77a685b67af9cad0e8 |
+| post.txt | 8b5e4da9f7436ad1fe8cffc8ef58e23f46049505d14adb759c90608aad54a79e |
+| timeline.json | 4561a8d7896ead14c21ab823fc383fca77d45a5fb6346d5857466c2453da18d6 |
+| kit.zip | 01350a303417891d54bbcd904b76a31c9df255e8258665c7d1140bd0256923c0 |
+| inspector.png | 8dc5ff665c056dd948149c7c96b7497d61174d4a895cbeb6c56567474466543f |
+
+离线演示使用相同的画布代码。维护者可在完整导出并核对公开例稿后运行 `python shorts/examples/demo.py output/shorts/<版本号>` 更新 docs/demo-data.js。只选取公开动画、字幕、显示时刻与文案，不包含录音、词典、声音描述或设备信息。提交前请复审生成内容。
 
 ## 2026-12-15 封面与首镜衔接回归
 
