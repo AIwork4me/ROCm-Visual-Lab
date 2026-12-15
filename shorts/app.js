@@ -501,7 +501,7 @@ $("history").onchange = async () => {
 for (const k of ["edit", "inspect"]) $(k).onclick = () => tab(k);
 $("release").onclick = async () => {
   notify("");
-  if (!M || dirty()) await previewPost(true);
+  if (!M || dirty()) await previewPost(true).catch(fail);
   else tab("release");
 };
 $("record").onclick = () => run("preview");
@@ -569,8 +569,14 @@ $("download").onclick = () => {
 $("check").onclick = async () => {
   $("checklist").textContent = "";
   notify("");
-  const r = await api("/check", values());
-  if (!M || dirty()) await previewPost();
+  let r;
+  try {
+    r = await api("/check", values());
+    if (!M || dirty()) await previewPost();
+  } catch (error) {
+    fail(error);
+    return;
+  }
   $("checklist").textContent =
     "结构通过 · " +
     r.beats.length +
