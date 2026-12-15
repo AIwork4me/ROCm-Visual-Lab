@@ -69,7 +69,7 @@ def outline(md):
         raise ValueError("第 1 行请填写 # EP02：视频标题")
     for n, line in enumerate(md.splitlines()[1:], 2):
         if line.strip().startswith("#") and not re.fullmatch(
-            r"(?:##\s+S\d+[：:].+|###\s+B\d+[：:].+|####\s+(?:旁白|动画|字幕|事件|观察停顿|封面))",
+            r"(?:##\s+S\d+[：:].+|###\s+B\d+[：:].+|####\s+(?:旁白|动画|字幕|事件|观察停顿|封面|版式))",
             line.strip(),
         ):
             raise ValueError(f"第 {n} 行标题或字段不符合短片格式")
@@ -133,6 +133,17 @@ def outline(md):
                         f"第 {n} 行封面「{name}」过长，请缩到 {limit} 个汉字宽以内"
                     )
             b["poster"] = fields
+        if "版式" in f:
+            layout = f["版式"]
+            if (
+                not b.get("poster")
+                or len(layout) != 1
+                or layout[0][1] not in ("经典黄", "薄荷蓝", "珊瑚红")
+            ):
+                raise ValueError(
+                    f"第 {b['line']} 行版式需要首镜封面，请选经典黄、薄荷蓝或珊瑚红"
+                )
+            b["layout"] = layout[0][1]
         b["art"] = art
         lines = b["text"].splitlines()
         try:

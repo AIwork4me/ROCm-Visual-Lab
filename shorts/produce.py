@@ -39,6 +39,84 @@ def assign(rows, r):
         j += len(ls)
 
 
+def phrase_text(row, index):
+    """Slice the actual pronunciation replacements without changing word boundaries."""
+    lines = row["text"].splitlines()
+    if not 0 <= index < len(lines):
+        raise ValueError("请选择本镜的一行旁白")
+    start = sum(map(len, lines[:index]))
+    text = lines[index]
+    end = start + len(text)
+    for pos, source, replacement in reversed(row["hits"]):
+        if pos >= end or pos + len(source) <= start:
+            continue
+        if pos < start or pos + len(source) > end:
+            raise ValueError("词典术语跨过这两行，请改用「只重录本镜」")
+        left = pos - start
+        text = text[:left] + replacement + text[left + len(source) :]
+    return text
+
+
+def read_take(key, expected):
+    path = OUT / "takes" / (key + ".wav")
+    if not path.is_file() or sha(path) != expected:
+        raise ValueError("原录音已变动，请重新生成预览")
+    samples, rate = sf.read(path)
+    if rate != 24000 or samples.ndim != 1 or not np.isfinite(samples).all():
+        raise ValueError("录音格式异常")
+    return samples
+
+
+def check_join(row, index):
+    """Reject uncertain boundaries before loading the GPU or recording."""
+    source = read_take(row["take"], row["sha256"])
+    cuts = row["cuts"]
+    left, right = cuts[index : index + 2]
+    if not 0 <= cuts[0] <= left < right <= cuts[-1] <= len(source):
+        raise ValueError("段落边界异常，请改用「只重录本镜」")
+    # A text-based alignment may fall inside a spoken syllable. Don't cut it.
+    for boundary in (left, right):
+        if (
+            cuts[0] < boundary < cuts[-1]
+            and np.sqrt(np.mean(source[boundary - 120 : boundary + 120] ** 2)) > 0.025
+        ):
+            raise ValueError("段落之间没有清晰停顿，容易截断发音，请改用「只重录本镜」")
+    return source
+
+
+def splice(row, index, take, source):
+    """Keep other phrases sample-exact. Only fade the edges of the new recording."""
+    cache = OUT / "takes"
+    cuts = row["cuts"]
+    left, right = cuts[index : index + 2]
+    audio = read_take(take["key"], take["sha256"])
+    if len(audio) < 2400:
+        raise ValueError("录音太短，请改用「只重录本镜」")
+    edge = np.linspace(0, 1, 120)
+    audio[:120] *= edge
+    audio[-120:] *= edge[::-1]
+    joined = np.concatenate((source[cuts[0] : left], audio, source[right : cuts[-1]]))
+    delta = len(audio) - (right - left)
+    new_cuts = [x - cuts[0] + (delta if i > index else 0) for i, x in enumerate(cuts)]
+    # Use a distinct key space so speech inference can never read a splice as a raw take.
+    spec = {
+        "source": row["take"],
+        "line": index + 1,
+        "recording": take["key"],
+        "cuts": cuts,
+    }
+    key = (
+        "line-" + hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+    )
+    target = cache / (key + ".wav")
+    if not target.exists():
+        tmp = target.with_suffix(".tmp")
+        sf.write(tmp, joined, 24000, format="WAV", subtype="DOUBLE")
+        tmp.replace(target)
+    row.update(take=key, sha256=sha(target), cuts=new_cuts, splice=spec)
+    return spec
+
+
 def assemble(board, offsets):
     parts = []
     subs = []
@@ -216,6 +294,21 @@ def stamp(n):
     )
 
 
+def timing_inputs(row):
+    """Moving source lines or changing cover art must not discard saved cue edits."""
+    return (
+        row["text"],
+        row["spoken"],
+        row["captions"],
+        row["pause"],
+        row["art"],
+        [
+            tuple(e.get(k) for k in ("id", "cue", "action", "strategy", "char"))
+            for e in row["events"]
+        ],
+    )
+
+
 def build(
     md,
     voice,
@@ -251,7 +344,7 @@ def build(
     )
     rows = b["beats"]
     old = {v["id"]: v for v in prev.get("beats", [])} if same else {}
-    if mode in ("repair", "timing") and (
+    if mode in ("repair", "timing", "line") and (
         not same
         or (previous / "episode.md").read_bytes() != md.encode()
         or (previous / "dictionary.json").read_bytes() != raw.encode()
@@ -275,6 +368,8 @@ def build(
             changed.append(row)
         else:
             row.update({k: p[k] for k in ("take", "sha256", "cuts")})
+            if "splice" in p:
+                row["splice"] = p["splice"]
             if row["text"] != p["text"]:
                 # Reflow a caption within an identical spoken take. Keep adjacent audio untouched.
                 left, right = p["cuts"][0], p["cuts"][-1]
@@ -284,6 +379,22 @@ def build(
                 row["cuts"] = [
                     left + n for n in align(samples, row["text"].splitlines(), [])
                 ]
+    if mode == "line":
+        match = re.fullmatch(r"(S\d+\.B\d+)\.L([1-9]\d*)", beat or "")
+        if not match or match[1] not in old or changed:
+            raise ValueError("请选择已保存的旁白段落")
+        row = next(r for r in rows if r["id"] == match[1])
+        index = int(match[2]) - 1
+        request = [(phrase_text(row, index), secrets.randbits(30))]
+        source = check_join(row, index)
+        used = (
+            conversation.record(request, OUT / "takes", progress)
+            if fixed
+            else record(request, voice, progress)
+        )
+        progress("拼接新段落，保留其他录音")
+        splice(row, index, used[0], source)
+        b["retake"] = beat
     if mode == "timing" and changed:
         raise ValueError("原预览不可用")
     if changed:
@@ -309,7 +420,9 @@ def build(
         stable = {
             r["id"]
             for r in rows
-            if r not in changed and r["fieldsKey"] == old[r["id"]]["fieldsKey"]
+            if r not in changed
+            and timing_inputs(r) == timing_inputs(old[r["id"]])
+            and not (mode == "line" and r["id"] == match[1])
         }
         offsets = {
             k: v
@@ -339,7 +452,7 @@ def build(
         audio=sha(wav),
         id=folder.name,
         parent=prev.get("id"),
-        changed=[x["id"] for x in changed],
+        changed=[match[1]] if mode == "line" else [x["id"] for x in changed],
         takes=used,
         buildSeconds=time.perf_counter() - start,
     )

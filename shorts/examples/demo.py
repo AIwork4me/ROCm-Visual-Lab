@@ -39,7 +39,7 @@ def make(folder):
     data["subs"] = [subset(s, fields) for s in source["subs"]]
     data["beats"] = []
     for b in source["beats"]:
-        row = subset(b, "id title start end art poster")
+        row = subset(b, "id title start end art poster layout")
         row["scene"] = subset(b["scene"], "title")
         if tour and "illustration" in b:
             row["illustration"] = subset(

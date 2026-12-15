@@ -53,6 +53,16 @@ Open the [local workbench](http://127.0.0.1:8793/). The HIP Graph example opens 
 
 ![The workbench shows the feed cover and editable source links beside the finished timing comparison.](docs/images/release.png)
 
+## Start with what you want to say
+
+Choose **旁白转分镜** and **新建整份草稿**. Give the episode a name and separate shots with a blank line. Try “FP32 占 4 个字节。” The local rules suggest four blocks and a cue. Edit the proposed Markdown before applying it.
+
+- Pick a caption and choose **听这段** to audition a phrase. **只重录这段** saves a new version. Compare with the previous recording and listen across the edit.
+- Choose **挑封面** to compare three designs and edit their titles. **信息流预览** shows a simulated two-column feed. Tap your tile to open the vertical cover or play the exported MP4.
+- Open **成片与文案** to check caption timing, terminology, loudness, sampled text bounds and copy. New kits include **review.json**. Check pronunciation and the actual phone layout yourself before posting.
+
+![Three cover designs with an editable title for each option.](docs/images/cover-choice.png)
+
 ## Keep copy and video in sync
 
 The opening uses the same artwork as the cover. The optional `## 发布文案` section at the end of the Markdown file references values from the cover and timing chart. Use the [complete example](shorts/examples/hip-graph.md) to see how they fit together.

@@ -135,6 +135,8 @@ function timerValues(a, h, dt, first, show, u, phase) {
 // panel that will show the timing comparison when the narration reaches it.
 function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440) {
   const [topic, benefit, result, lead, question, source] = copy;
+  const layout = M.beats?.[0]?.layout;
+  const mint = layout === "薄荷蓝", coral = layout === "珊瑚红";
   const exit = keepTitle ? 0 : inout(phase / 0.38);
   const numberExit = inout((phase - 0.18) / 0.4);
   const bubbleExit = inout((phase - 0.32) / 0.38);
@@ -142,7 +144,21 @@ function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440
   group(dx, 0, 1, 0, () => {
     timerPanel();
     fade(1 - exit, () => {
-      group(o, 294 - exit * 15, 1, 0, () => {
+      group(o, (mint || coral ? 269 : 294) - exit * 15, 1, 0, () => {
+        if (mint) {
+          box(-384,-68,768,134,28,N);
+          txt(topic,0,0,106,T,632);
+          disc(-337,0,13,T);
+          disc(337,0,13,T);
+          return;
+        }
+        if (coral) {
+          group(0,0,1,-.035,()=>{
+            card(-324,-63,648,121,66,R,7);
+            txt(topic,0,-3,96,N,568);
+          });
+          return;
+        }
         txt(topic, 0, 0, 105, N, 492);
         for (const side of [-1, 1]) {
           [24, 55, 90, 46, 21].forEach((height, i) => {
@@ -153,12 +169,22 @@ function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440
         }
       });
       group(o, 449 - exit * 15, 1, -0.023, () => {
-        path("M-371 -36 L379 -45 L350 57 L-394 54Z", Y, null);
-        txt(benefit, 0, -10, 149, N, 764);
+        if (mint) box(-373,5,746,48,6,T,null);
+        else if (coral) line(-355,48,350,48,R,15);
+        else path("M-371 -36 L379 -45 L350 57 L-394 54Z", Y, null);
+        txt(benefit, 0, -10, mint || coral ? 134 : 149, N, 764);
       });
     });
     fade(1 - numberExit, () => {
-      group(o, 764 - numberExit * 12, 1 - 0.045 * numberExit, -0.038, () => {
+      if (mint) {
+        box(114,554,790,421,26,T,null);
+        for (let i=0;i<3;i++) disc(155+39*i,599,11,[N,W,B][i]);
+        line(718,599,854,599,N,6);
+      } else if (coral) {
+        box(111,552,796,425,26,"#ff795e",null);
+        box(127,568,764,393,20,null,W,5);
+      }
+      group(o, 764 + (mint ? 19 : 0) - numberExit * 12, (coral ? .94 : 1) - .045 * numberExit, mint ? 0 : coral ? .026 : -.038, () => {
         c.transform(1, 0, -0.069, 1, 0, 0);
         c.font = 'bold 311px Impact, "Microsoft YaHei", sans-serif';
         c.letterSpacing = "9px";
@@ -167,12 +193,13 @@ function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440
         const m = c.measureText(result);
         const y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
         c.scale(714 / m.width, 1);
-        c.fillStyle = "#ab5d1b";
+        c.fillStyle = mint || coral ? W : "#ab5d1b";
         c.fillText(result, 0, y + 11);
-        c.fillStyle = Y;
+        c.fillStyle = mint || coral ? N : Y;
         c.fillText(result, 0, y);
       });
-      star(131, 597, 58, T);
+      if (mint) return;
+      star(131, 597, 58, coral ? Y : T);
       star(876, 928, 52, W);
       star(917, 860, 25, T);
     });
@@ -181,7 +208,7 @@ function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440
         card(-228, -123, 456, 246, 43, W, 7);
         path("M225 -61 L276 -25 L225 -6", W, N, 7);
         line(226, -55, 226, -10, W, 11);
-        box(-190, 26, 378, 65, 9, T, null);
+        box(-190, 26, 378, 65, 9, coral ? Y : T, null);
         txt(lead, 0, -62, 90, N, 379);
         txt(question, 15, 49, 84, N, 406);
       });

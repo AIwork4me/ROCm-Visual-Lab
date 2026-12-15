@@ -6,6 +6,7 @@
     <link rel="icon" href="data:," />
     <title>ROCm Visual Lab · 短片工作台</title>
     <link rel="stylesheet" href="/ui/style.css" />
+    <link rel="stylesheet" href="/ui/creator.css" />
   </head>
   <body>
     <header>
@@ -75,6 +76,12 @@
                 <option>总结 | 看形状 | 看类型 | 算字节</option></select
               ><button id="insert">插入到光标</button>
             </div>
+            <div class="row shortcuts">
+              <button id="assist">✦ 旁白转分镜</button>
+              <button id="pick">挑封面</button>
+              <button id="simulate">信息流预览</button>
+              <button id="restoreDraft" hidden>撤回应用</button>
+            </div>
             <textarea
               spellcheck="false"
               id="script"
@@ -131,6 +138,17 @@
               <select id="cue" aria-label="选择字幕或事件"></select
               ><button id="jump" title="从选中位置前 1.2 秒听到后 1.6 秒，自动暂停">听前后</button>
             </div>
+            <section id="phrases" hidden>
+              <strong id="phraseText"></strong>
+              <div class="row">
+                <button id="listenLine">▶ 听这段</button>
+                <button id="listenJoin">连听前后</button>
+                <button id="listenOld" hidden>听上一版</button>
+                <button id="returnOld" hidden>用回上版</button>
+                <button id="retake" class="primary">只重录这段</button>
+              </div>
+              <small id="lineHelp"></small>
+            </section>
             <div class="row">
               <button id="left">提前 0.1 秒</button
               ><output id="shift">0 ms</output
@@ -153,6 +171,11 @@
               <button id="render" class="primary">导出 MP4 草稿</button>
               <a id="kit" class="link primary" hidden>下载素材包 ↓</a>
             </div>
+            <div class="row shortcuts">
+              <button id="choose">挑封面</button><button id="feedView">信息流预览</button>
+              <button id="audit">发布前检查</button>
+            </div>
+            <section id="reviewPanel" hidden aria-label="发布前检查"></section>
             <div class="post">
               <div class="post-head">
                 <img id="feed" alt="3:4 信息流封面" />
@@ -224,11 +247,73 @@
         <canvas id="tracks" width="1900" height="244"></canvas>
       </div>
     </main>
+    <dialog id="composer" aria-labelledby="assistTitle">
+      <div class="row">
+        <h2 id="assistTitle">旁白转分镜</h2><div class="spacer"></div>
+        <button data-close>取消</button>
+      </div>
+      <p>用空行分镜。自动建议画法和触发词，保留原话。只在本机处理，无需录音。</p>
+      <div class="row">
+        <select id="placement" aria-label="如何使用分镜">
+          <option value="append">追加到发布文案前</option>
+          <option value="new">新建整份草稿</option>
+        </select>
+        <input id="projectName" aria-label="新片名" placeholder="给新一期起个名字" hidden />
+      </div>
+      <textarea id="words" rows="5" placeholder="先导入分镜，再生成预览，最后导出视频。" aria-label="输入旁白"></textarea>
+      <div class="row"><button class="primary" id="propose">生成分镜建议</button><button id="tryWords">试用两段示例</button></div>
+      <div id="proposal" hidden>
+        <small id="proposalHints"></small>
+        <textarea id="generated" rows="10" aria-label="可修改的分镜建议"></textarea>
+        <button class="primary" id="useProposal">检查并应用</button>
+      </div>
+      <p id="assistError" class="dialogNote" role="status"></p>
+    </dialog>
+    <dialog id="covers" aria-labelledby="coverTitle">
+      <div class="row"><h2 id="coverTitle">挑封面和标题</h2><div class="spacer"></div><button data-close>关闭</button></div>
+      <p>对比信息流缩略图。每套都沿用你的数字和来源。选中后可改标题，再应用到原稿。</p>
+      <div id="choices"></div>
+      <label>发布标题　<small>保留 {结果} 可以随封面大字更新</small>
+        <input id="titlePattern" autocomplete="off" />
+      </label>
+      <div class="row">
+        <button id="candidateFeed">放进信息流看看</button>
+        <button class="primary" id="useCover">应用到分镜</button>
+      </div>
+      <p id="coverError" class="dialogNote" role="status"></p>
+    </dialog>
+    <dialog id="mobile" aria-labelledby="phoneTitle">
+      <div class="row"><h2 id="phoneTitle">小红书 · 模拟预览</h2><div class="spacer"></div><button data-close>关闭</button></div>
+      <div id="phone">
+        <div id="browse">
+          <div class="phoneBar"><span>☰</span>关注<b>发现</b>附近<span>⌕</span></div>
+          <div class="tiles">
+            <div>
+              <button id="openTile"><img id="feedImage" alt="点开本期封面" /><b id="feedTitle"></b><small>● 我的笔记　 ♡</small></button>
+              <div class="neighbor"><div class="mockA">01　/　设计<br><strong>少一点<br>更清楚</strong></div><b>我常用的留白方式</b></div>
+            </div>
+            <div>
+              <div class="neighbor"><div class="mockB">STUDY　LOG<br><strong>我的桌面<br>有点绿</strong><div class="plant"></div></div><b>窗台上的工作角</b><small>● 木木　 ♡</small></div>
+              <div class="neighbor"><div class="mockC">TOOLS<br><strong>一周好物</strong><div>◉　✳</div></div><b>这几个工具，最近一直在用</b></div>
+            </div>
+          </div>
+        </div>
+        <div id="immersive" hidden>
+          <img id="phoneVertical" alt="竖版封面" />
+          <video id="phoneMovie" controls playsinline hidden></video>
+          <button id="toFeed">‹ 返回</button>
+          <div aria-hidden="true" class="rail">♡<br>☆<br>↗</div>
+          <div class="phoneCopy"><b>我的笔记</b><div id="phoneCaption"></div></div>
+        </div>
+      </div>
+      <small id="mobileNote"></small>
+    </dialog>
     <script src="/ui/art.js"></script>
     <script src="/ui/graph.js"></script>
     <script src="/ui/tour.js"></script>
     <script src="/ui/draw.js"></script>
     <script src="/ui/release.js"></script>
     <script src="/ui/app.js"></script>
+    <script src="/ui/creator.js"></script>
   </body>
 </html>

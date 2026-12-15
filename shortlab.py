@@ -11,10 +11,12 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from shorts import conversation
+from shorts.assist import suggest
 from shorts.board import outline
 from shorts.export import export, proof
 from shorts.launch import KEY
 from shorts.produce import build, load, read
+from shorts.review import preflight
 from shorts.speech import OUT, ROOT
 
 UI = ROOT / "shorts"
@@ -72,6 +74,7 @@ def info(d):
         "timeline": timeline,
         "verticalCover": (d / "cover-9x16.png").is_file(),
         "qa": load(d / "qa.json"),
+        "hasReport": (d / "review.json").is_file(),
     }
 
 
@@ -84,6 +87,8 @@ def home():
 def assets(name: str):
     if name not in (
         "app.js",
+        "creator.js",
+        "creator.css",
         "release.js",
         "style.css",
         "art.js",
@@ -125,6 +130,7 @@ def media(key: str, name: str):
             "kit.zip",
             "episode.md",
             "qa.json",
+            "review.json",
             "timeline.json",
         )
         or not (d / name).is_file()
@@ -179,12 +185,35 @@ class Draft(BaseModel):
     script: str
 
 
+class Suggestion(Draft):
+    text: str
+    title: str = ""
+    new: bool = False
+
+
+@app.post("/suggest")
+def assist(q: Suggestion):
+    try:
+        return suggest(q.text, q.title, q.script, q.new)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
 @app.post("/outline")
 def draft(q: Draft):
     try:
         board = outline(q.script)
         return {**board, "beats": board["beats"][:1]}
     except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/preflight")
+def review(q: Request):
+    try:
+        previous = folder(q.previous) if q.previous else None
+        return preflight(q.script, q.dictionary, previous)
+    except (ValueError, OSError) as e:
         raise HTTPException(422, str(e))
 
 
@@ -211,7 +240,7 @@ def progress(text):
 @app.post("/run")
 def run(q: Request):
     prev = folder(q.previous) if q.previous else None
-    if q.mode not in ("all", "repair", "preview", "timing", "export") or (
+    if q.mode not in ("all", "repair", "line", "preview", "timing", "export") or (
         not prev and q.mode not in ("preview", "all")
     ):
         raise HTTPException(422, "请先生成预览")
