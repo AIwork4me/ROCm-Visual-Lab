@@ -1,0 +1,685 @@
+const $ = (id) => document.getElementById(id),
+  audio = $("sound"),
+  track = $("tracks"),
+  pen = track.getContext("2d");
+let version = null,
+  ix = 0,
+  repeat = false,
+  busy = false,
+  edits = {},
+  undo = [],
+  shown = -1;
+function notify(msg, bad = false) {
+  $("notice").hidden = !msg;
+  $("notice").textContent = msg;
+  $("notice").className = bad ? "bad" : "";
+}
+const fail = (e) => notify(String(e.message || e), true);
+window.onunhandledrejection = (e) => fail(e.reason);
+let rawText = {};
+function displayVoice() {
+  const fixed = $("profile").value === "engineer-v1";
+  $("fixed").hidden = !fixed;
+  $("custom").hidden = fixed;
+  $("voiceName").textContent = $("profile").selectedOptions[0].text;
+}
+$("profile").onchange = () => {
+  displayVoice();
+  $("voice").oninput();
+};
+function value(k) {
+  if (k === "voice" && $("profile").value === "engineer-v1")
+    return $("profile").selectedOptions[0].text;
+  const a = $(k).value;
+  return rawText[k]?.replace(/\r\n?/g, "\n") === a ? rawText[k] : a;
+}
+const values = () => ({
+  script: value("script"),
+  voice: value("voice"),
+  profile: value("profile"),
+  dictionary: value("dictionary"),
+  previous: version?.id || "",
+});
+const dirty = () =>
+  version &&
+  ["script", "voice", "dictionary", "profile"].some((k) => value(k) !== version[k]);
+const changed = () =>
+  JSON.stringify(edits) !== JSON.stringify(M?.offsets || {});
+const media = (name) => "/media/" + version.id + "/" + name;
+const time = (s) =>
+  String(Math.floor(s / 60)).padStart(2, "0") +
+  ":" +
+  String(Math.floor(s % 60)).padStart(2, "0");
+async function api(url, body) {
+  const res = await fetch(
+    url,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : { cache: "no-store" },
+  );
+  const r = await res.json();
+  if (!res.ok)
+    throw Error(
+      typeof r.detail === "string" ? r.detail : "请求格式不符合分镜标准",
+    );
+  return r;
+}
+function tab(name) {
+  for (const k of ["edit", "inspect", "release"]) {
+    $(k).setAttribute("aria-pressed", k === name);
+    $(k + "box").hidden = k !== name;
+  }
+  if (stopAfterIntro !== null) audio.pause();
+  stopIntro();
+  if (name === "release") {
+    audio.pause();
+    presentPost();
+  }
+  screenMode();
+  if (M && !dirty()) paintTracks(Math.max(0, shown) * 1600);
+}
+function disable() {
+  const locked = busy || !M || dirty();
+  for (let id of [
+    "inspect",
+    "release",
+    "repair",
+    "loop",
+    "save",
+    "render",
+    "prev",
+    "next",
+    "play",
+    "jump",
+    "left",
+    "right",
+    "undo",
+    "reset",
+    "cue",
+  ])
+    $(id).disabled = locked;
+  for (let id of [
+    "script",
+    "samples",
+    "voice",
+    "dictionary",
+    "profile",
+    "inVoice",
+    "inDict",
+    "history",
+    "insert",
+    "import",
+    "check",
+    "new",
+    "all",
+    "record",
+    "revise",
+    "editCover",
+    "opening",
+    "build",
+    "edit",
+  ])
+    $(id).disabled = busy;
+  for (let el of $("list").children) el.disabled = locked;
+  $("release").disabled = busy || changed();
+  $("render").disabled = locked || changed() || !!version?.qa;
+  $("save").disabled = locked || !changed();
+  $("undo").disabled = locked || !undo.length;
+  $("repair").disabled = locked || changed();
+  screenMode();
+  $("state").textContent = dirty()
+    ? "稿件有改动 · 请生成预览"
+    : M
+      ? M.beats.length +
+        " 镜　/　" +
+        M.dur.toFixed(1) +
+        " 秒　/　" +
+        (changed() ? "调整待保存" : version.qa ? "已导出 · 待审阅" : "待试听")
+      : "先看封面与文案 · 未录音";
+}
+function paintTracks(sample) {
+  const w = track.clientWidth || 950,
+    h = 122;
+  if (track.width !== 2 * w) track.width = 2 * w;
+  pen.setTransform(2, 0, 0, 2, 0, 0);
+  pen.clearRect(0, 0, w, h);
+  if (!M || dirty()) return;
+  const X = (s) => 58 + ((w - 66) * s) / M.samples;
+  pen.font = "12px Microsoft YaHei";
+  ["波形", "分镜", "字幕", "锚点", "动画"].forEach((text, i) => {
+    pen.fillStyle = "#586578";
+    pen.fillText(text, 3, 17 + i * 24);
+    pen.fillStyle = "#eef1f2";
+    pen.fillRect(58, 4 + i * 24, w - 66, 19);
+  });
+  pen.fillStyle = "#20776a";
+  M.wave.forEach((v, i) =>
+    pen.fillRect(X(i * 1600), 13 - v * 10, 1, 1 + v * 20),
+  );
+  function band(start, end, y, fill, label) {
+    let width = Math.max(1, X(end) - X(start) - 1);
+    pen.fillStyle = fill;
+    pen.fillRect(X(start), y, width, 19);
+    if (width > 42 && label) {
+      pen.fillStyle = "#14364d";
+      pen.fillText(label, X(start) + 5, y + 14);
+    }
+  }
+  M.beats.forEach((b, i) => {
+    band(
+      b.start,
+      b.end,
+      28,
+      sample >= b.start && sample < b.end ? "#ffda46" : "#d7e7ef",
+      b.id.replace(".B", "·"),
+    );
+    b.events.forEach((e) => {
+      band(e.anchor, e.anchor + 1, 76, "#653dab");
+      band(e.at, Math.min(b.end, e.at + 24000), 100, "#ec6448");
+    });
+  });
+  M.subs.forEach((s) => band(s.at, s.end, 52, "#a7ddcb"));
+  pen.fillStyle = "#bb371a";
+  pen.fillRect(X(sample) - 1, 0, 2, h);
+}
+function show(force = false) {
+  if (!M || dirty()) return;
+  const frame = Math.min(
+    M.frames - 1,
+    Math.floor(audio.currentTime * 30 + 0.0001),
+  );
+  if (force || shown !== frame) {
+    shown = frame;
+    const r = renderAt(frame);
+    $("phase").textContent =
+      r.beat + " · " + (r.seen.at(-1)?.split(".").at(-1) || "…");
+    $("now").textContent =
+      time(audio.currentTime) + " / " + time(M.dur) + " · " + frame + " 帧";
+    paintTracks(frame * 1600);
+    const n = M.beats.findLastIndex((v) => v.start <= Math.round(audio.currentTime*48000));
+    if (!repeat && n !== ix && !audio.paused) select(n, false);
+  }
+}
+function tick() {
+  if (!M || audio.paused) return;
+  const beat = M.beats[ix];
+  if (repeat && audio.currentTime >= beat.end / 48000)
+    audio.currentTime = beat.start / 48000;
+  show();
+  requestAnimationFrame(tick);
+}
+audio.onended = () => {
+  if (repeat) seek(M.beats[ix].start / 48000, true);
+};
+audio.onplay = () => {
+  $("play").textContent = "Ⅱ 暂停";
+  tick();
+};
+audio.onpause = () => {
+  $("play").textContent = "▶ 播放";
+  show();
+};
+audio.onseeked = () => show(true);
+function seek(s, play = false) {
+  if (!M || dirty()) return;
+  audio.currentTime = Math.max(0, Math.min(M.dur - 0.01, s));
+  show(true);
+  if (play) audio.play();
+}
+function toggle() {
+  if (!M || busy || dirty()) return;
+  if ($("movie") && !$("movie").hidden) {
+    const v = $("movie");
+    if (v.paused) v.play(); else v.pause();
+    return;
+  }
+  if (audio.paused) audio.play();
+  else audio.pause();
+}
+$("art").onclick = $("play").onclick = toggle;
+$("speed").onchange = () => (audio.playbackRate = +$("speed").value);
+$("safe").onchange = () => ($("guide").hidden = !$("safe").checked);
+track.onclick = (e) => {
+  if (M && !dirty()) {
+    const s = cl((e.offsetX - 58) / (track.clientWidth - 66)) * M.dur;
+    select(
+      Math.max(
+        0,
+        M.beats.findLastIndex((b) => b.start <= s * 48000),
+      ),
+      false,
+    );
+    seek(s);
+  }
+};
+function step(i) {
+  audio.pause();
+  seek((shown + i + 0.01) / 30);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+document.onkeydown = (e) => {
+  if (/INPUT|TEXTAREA|SELECT|BUTTON|VIDEO/.test(e.target.tagName) || busy) return;
+  if ($("movie") && !$("movie").hidden && e.code !== "Space") return;
+  if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+    e.preventDefault();
+    if (e.code === "Space") toggle();
+    else step(e.code === "ArrowLeft" ? -1 : 1);
+  }
+};
+function current() {
+  return M.subs.concat(M.beats[ix].events).find((e) => e.id === $("cue").value);
+}
+function select(n, start) {
+  ix = n;
+  const b = M.beats[ix];
+  [...$("list").children].forEach((el, i) =>
+    el.setAttribute("aria-pressed", i === ix),
+  );
+  $("spoken").textContent = b.text.replaceAll("\n", "");
+  $("where").textContent = b.id + " · 稿件第 " + b.line + " 行";
+  $("cue").replaceChildren(
+    ...M.subs
+      .filter((s) => s.beat === b.id)
+      .map((s) => new Option("字幕 · " + s.text.replace("|", ""), s.id)),
+    ...b.events
+      .filter((e) => e.action !== "boundary")
+      .map((e) => new Option("动画 · " + e.cue + " / " + e.action, e.id)),
+  );
+  $("cue").onchange();
+  if (!start && !audio.paused) {
+    const list = $("list"),
+      row = list.children[ix];
+    if (
+      row.getBoundingClientRect().bottom >
+        list.getBoundingClientRect().bottom ||
+      row.getBoundingClientRect().top < list.getBoundingClientRect().top
+    )
+      list.scrollTop +=
+        row.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+  }
+  if (start) seek(b.start / 48000, true);
+}
+$("cue").onchange = () => {
+  const e = current(),
+    fmt = (n) => (n / 48000).toFixed(2) + " s";
+  $("detail").textContent =
+    (e.action
+      ? "稿件第 " + e.line + " 行 · 估算词位 " + fmt(e.anchor)
+      : "估算句首 " + fmt(e.base)) +
+    " · " +
+    (e.action ? "动画" : "字幕") +
+    "起点 " +
+    fmt(e.at) +
+    " · 第 " +
+    Math.ceil(e.at / 1600) +
+    " 帧";
+  $("shift").textContent = (edits[$("cue").value] || 0) + " ms";
+};
+$("loop").onclick = () => {
+  repeat = !repeat;
+  $("loop").setAttribute("aria-pressed", repeat);
+  if (repeat) seek(M.beats[ix].start / 48000, true);
+};
+$("jump").onclick = () => {
+  const pos = current().at / 48000;
+  seek(Math.max(pos - 0.65, M.beats[ix].start / 48000), true);
+};
+function update(value, log = true) {
+  const e = current(),
+    at = e.base + value * 48,
+    b = M.beats[ix],
+    j = M.subs.indexOf(e);
+  if (
+    at < b.start ||
+    at >= b.end ||
+    (j >= 0 &&
+      (at >= b.speechEnd ||
+        (j === 0 && at > 48000) ||
+        (j > 0 && at <= M.subs[j - 1].at) ||
+        at >= e.end))
+  )
+    return notify("调整超出本镜或相邻字幕范围", true);
+  if (e.at === at) return;
+  if (log) undo.push([ix, e.id, edits[e.id] || 0]);
+  e.at = at;
+  if (j > 0) M.subs[j - 1].end = at;
+  if (value) edits[e.id] = value;
+  else delete edits[e.id];
+  $("cue").onchange();
+  audio.pause();
+  seek(at / 48000 + 0.06);
+  disable();
+  notify(changed() ? "预览已更新，保存后可导出。" : "已恢复到保存的时间轴。");
+}
+$("left").onclick = () => update((edits[current().id] || 0) - 100);
+$("right").onclick = () => update((edits[current().id] || 0) + 100);
+$("reset").onclick = () => update(0);
+$("undo").onclick = () => {
+  if (undo.length) {
+    let [n, k, v] = undo.pop();
+    select(n, false);
+    $("cue").value = k;
+    update(v, false);
+  }
+};
+function mount(item) {
+  audio.pause();
+  stopIntro();
+  $("movie")?.pause();
+  $("movie")?.remove();
+  draft = null;
+  version = item;
+  window.history.replaceState(
+    null,
+    "",
+    item.id ? "/?version=" + encodeURIComponent(item.id) : "/",
+  );
+  M = item.timeline || null;
+  edits = { ...M?.offsets };
+  undo = [];
+  repeat = false;
+  shown = -1;
+  $("loop").setAttribute("aria-pressed", false);
+  for (let k of ["script", "voice", "dictionary", "profile"]) {
+    $(k).value = rawText[k] = (k === "voice" && item.profile === "engineer-v1") ? "" : item[k];
+  }
+  displayVoice();
+  $("checklist").textContent = "";
+  $("title").textContent = M?.title || "开始一条新短片";
+  $("episode").textContent = M ? "ROCm　/　EP. " + M.ep + "　/　" + $("voiceName").textContent : "ROCm　/　SHORTS";
+  $("output").replaceChildren();
+  if (!M) {
+    audio.removeAttribute("src");
+    audio.load();
+    $("history").value = "";
+    paintTracks(0);
+    tab("edit");
+    disable();
+    previewPost().catch(fail);
+    return;
+  }
+  $("list").replaceChildren(
+    ...M.beats.map((b, i) => {
+      const el = document.createElement("button");
+      el.className = "shot";
+      for (const [tag, val] of [
+        ["small", time(b.start / 48000)],
+        ["b", b.title],
+        ["span", b.art[0]],
+      ]) {
+        let node = document.createElement(tag);
+        node.textContent = val;
+        el.append(node);
+      }
+      el.onclick = () => select(i, true);
+      return el;
+    }),
+  );
+  audio.src = media("master.wav");
+  audio.playbackRate = +$("speed").value;
+  select(0, false);
+  seek(0);
+  show(true);
+  tab("inspect");
+  if (item.qa) {
+    const info = $("playerInfo"), video = document.createElement("video");
+    video.id = "movie";
+    video.playsInline = true;
+    video.hidden = true;
+    info.textContent =
+      "全片解码通过 · " +
+      item.qa.frames +
+      " 帧 · " +
+      item.qa.lufs +
+      " LUFS · " +
+      item.qa.true_peak +
+      " dBTP";
+    video.src = media("video.mp4");
+    if (item.verticalCover) video.poster = media("cover-9x16.png");
+    video.controls = true;
+    video.preload = "metadata";
+    video.onplay = () => audio.pause();
+    document.querySelector(".stage").append(video);
+  }
+  for (const [file, label] of [
+    ["video.mp4", "查看 MP4 ↗"],
+    ...(M.post ? [["post.txt", "发布文案"]] : []),
+    ["cover.png", "封面 · 3:4"],
+    ...(item.verticalCover ? [["cover-9x16.png", "封面 · 9:16"]] : []),
+    ["captions.srt", "字幕"],
+    ["master.wav", "混音 WAV"],
+    ["episode.md", "分镜原稿"],
+    ["timeline.json", "声音时间轴"],
+  ]) {
+    if (!item.qa && /mp4|zip/.test(file)) continue;
+    const a = document.createElement("a");
+    a.href = media(file);
+    a.className = "link";
+    a.target = "_blank";
+    a.textContent = label;
+    if (!file.endsWith("mp4")) a.download = "EP" + M.ep + "-" + file;
+    $("output").append(a);
+  }
+  disable();
+}
+async function refresh(id) {
+  const data = await api("/state");
+  if (!data.history.some((r) => r.id === id)) id = null;
+  $("history").replaceChildren(
+    new Option("已保存版本", ""),
+    ...data.history.map(
+      (r) =>
+        new Option(
+          (r.exported ? "✓ " : "") + "EP" + r.ep + " · " + r.id.slice(9, 15).match(/../g).join(":") + " · " + r.title,
+          r.id,
+        ),
+    ),
+  );
+  if (id && data.current.id !== id) data.current = await api("/version/" + id);
+  $("history").value = data.current.id;
+  mount(data.current);
+}
+function confirmLoss() {
+  return (
+    !(dirty() || changed()) || confirm("切换后将放弃未保存的修改。继续吗？")
+  );
+}
+$("history").onchange = async () => {
+  let id = $("history").value;
+  if (!id || !confirmLoss()) {
+    $("history").value = version.id;
+    return;
+  }
+  mount(await api("/version/" + id));
+  notify("");
+};
+for (const k of ["edit", "inspect"]) $(k).onclick = () => tab(k);
+$("release").onclick = async () => {
+  notify("");
+  if (!M || dirty()) await previewPost(true).catch(fail);
+  else tab("release");
+};
+$("record").onclick = () => run("preview");
+$("revise").onclick = revise;
+$("editCover").onclick = editCover;
+$("opening").onclick = playIntro;
+$("copyTitle").onclick = () => copyText("headline", "标题");
+$("copyBody").onclick = () => copyText("postText", "正文");
+async function example(name) {
+  if (!name || !confirmLoss()) return;
+  const response = await fetch("/ui/" + name + ".md");
+  if (!response.ok) throw Error("示例暂时无法读取，请检查本地服务。");
+  const script = await response.text();
+  mount({ ...values(), script, id: "", profile: "engineer-v1", voice: $("profile").options[0].text });
+  notify("在「成片与文案」先看发布草稿。检查分镜和读音后，再生成预览。");
+}
+$("new").onclick = () => example("template");
+$("samples").onchange = () => {
+  const name = $("samples").value;
+  $("samples").value = "";
+  example(name);
+};
+for (let [btn, key] of [
+  ["import", "script"],
+  ["inVoice", "voice"],
+  ["inDict", "dictionary"],
+]) {
+  $(btn).onchange = async () => {
+    const f = $(btn).files[0];
+    if (!f) return;
+    $(key).value = rawText[key] = new TextDecoder("utf-8", {
+      fatal: true,
+      ignoreBOM: true,
+    }).decode(await f.arrayBuffer());
+    $(btn).value = "";
+    $(key).oninput();
+  };
+  $(key).oninput = () => {
+    audio.pause();
+    draft = null;
+    if (M && !dirty()) show(true);
+    disable();
+    paintTracks(0);
+    $("checklist").textContent = "";
+  };
+}
+$("insert").onclick = () => {
+  const el = $("script");
+  el.setRangeText(
+    $("example").value,
+    el.selectionStart,
+    el.selectionEnd,
+    "end",
+  );
+  el.focus();
+  el.oninput();
+};
+$("download").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "episode.md";
+  a.href = URL.createObjectURL(new Blob([$("script").value]));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("check").onclick = async () => {
+  $("checklist").textContent = "";
+  notify("");
+  let r;
+  try {
+    r = await api("/check", values());
+    if (!M || dirty()) await previewPost();
+  } catch (error) {
+    fail(error);
+    return;
+  }
+  $("checklist").textContent =
+    "结构通过 · " +
+    r.beats.length +
+    " 镜 · 未启动合成\n" +
+    r.beats
+      .map(
+        (b) =>
+          b.id +
+          "　" +
+          b.art[0] +
+          "　" +
+          b.title +
+          (b.hits.length
+            ? "　朗读 " + b.hits.map((h) => h[1] + " → " + h[2]).join("、")
+            : ""),
+      )
+      .join("\n");
+};
+async function follow(mode) {
+  let s;
+  do {
+    s = await api("/status");
+    notify(
+      s.message +
+        (s.busy
+          ? " · " + Math.max(0, Math.round(Date.now() / 1000 - s.start)) + " 秒"
+          : ""),
+    );
+    if (s.busy) await new Promise((res) => setTimeout(res, 800));
+  } while (s.busy);
+  if (s.error) throw Error(s.error);
+  if (s.id) {
+    await refresh(s.id);
+    if (mode === "export") {
+      tab("release");
+      notify(version.qa.reusedVideo ? "原片校验通过，已沿用视频并更新素材包。" : "成片已导出，请回看开场。");
+    }
+    else if (M) {
+      const n = M.takes.filter((t) => !t.reused).length;
+      notify(
+        (n ? "新录 " + n + " 段" : "沿用已有录音") +
+          " · " +
+          M.beats.length +
+          " 镜已对齐，请听审关键术语与数字",
+      );
+    }
+  }
+}
+async function run(mode) {
+  if (busy) return;
+  if (mode === "all" && !confirm("重新录制全片，会生成独立版本。继续吗？"))
+    return;
+  if (
+    changed() &&
+    mode !== "timing" &&
+    !confirm("尚未保存对齐修改，继续将放弃这些调整。")
+  )
+    return;
+  busy = true;
+  stopIntro();
+  $("movie")?.pause();
+  audio.pause();
+  disable();
+  notify("请求已提交…");
+  try {
+    await api("/run", {
+      ...values(),
+      mode,
+      beat: M?.beats[ix]?.id || "",
+      offsets: edits,
+    });
+    await follow(mode);
+  } finally {
+    busy = false;
+    disable();
+  }
+}
+for (let [id, mode] of Object.entries({
+  build: "preview",
+  render: "export",
+  repair: "repair",
+  save: "timing",
+  all: "all",
+}))
+  $(id).onclick = () => run(mode);
+window.onbeforeunload = (e) => {
+  if (dirty() || changed()) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+};
+window.onresize = () => paintTracks(shown * 1600);
+async function init() {
+  await refresh(new URLSearchParams(location.search).get("version"));
+  if ((await api("/status")).busy) {
+    busy = true;
+    disable();
+    try {
+      await follow();
+    } finally {
+      busy = false;
+      disable();
+    }
+  }
+}
+init();
