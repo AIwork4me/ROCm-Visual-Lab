@@ -28,7 +28,7 @@ let stopAfterIntro = null;
 function sketch(board) {
   const active = M, clock = t, errors = err;
   try {
-    M = {ep: board.ep, dur: Infinity};
+    M = {ep: board.ep, dur: Infinity, beats: board.beats};
     err = [];
     t = 0;
     const draw = (height) => {
@@ -66,7 +66,7 @@ async function previewPost(open = false) {
   if (seq !== revision || item !== version || script !== value("script") || busy) return;
   const poster = board.beats[0].poster;
   // Changing a caption or paragraph should not redraw two full-size covers.
-  const same = draft?.vertical && board.ep === draft.ep &&
+  const same = draft?.vertical && board.ep === draft.ep && board.beats[0].layout === draft.beats[0].layout &&
     JSON.stringify(poster) === JSON.stringify(draft.beats[0].poster);
   const covers = same ? {feed: draft.feed, vertical: draft.vertical} : poster ? sketch(board) : {};
   draft = {...board, ...covers};

@@ -18,6 +18,7 @@ from voice import digest, load, save, sha
 
 from .post import plain
 from .produce import loudness
+from .review import preflight, report
 
 HERE = Path(__file__).parent
 RENDERER = ("art.js", "graph.js", "tour.js", "draw.js")
@@ -42,6 +43,49 @@ def image(p, n, cover=False):
         [n, cover],
     )
     return info, base64.b64decode(b64)
+
+
+def text_safety(p, tl, times):
+    """Measure actual glyph bounds after the Canvas transform, before encoding."""
+    frames = set(times)
+    frames.update((s["at"] + s["end"]) // 3200 for s in tl["subs"])
+    # Also catch moving labels between anchor/subtitle samples.
+    frames.update(range(0, tl["frames"], 15))
+    return p.evaluate(
+        """frames => {
+      const risks = new Map(), draw = c.fillText;
+      let texts;
+      c.fillText = function(text,x,y,max=Infinity) {
+        const m = this.measureText(text), tr = this.getTransform();
+        const scale = Math.min(1,max/(m.width||1));
+        const left=x-m.actualBoundingBoxLeft*scale, right=x+m.actualBoundingBoxRight*scale;
+        const top=y-m.actualBoundingBoxAscent, bottom=y+m.actualBoundingBoxDescent;
+        const pts=[left,right].flatMap(x=>[top,bottom].map(y=>tr.transformPoint({x,y})));
+        const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+        if (this.globalAlpha>.45 && text && Math.max(...ys)-Math.min(...ys)>16)
+          texts.push({text,l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)});
+        draw.call(this,text,x,y,max);
+      };
+      try {
+        for (const frame of frames) {
+          texts=[];
+          const {beat,sub}=renderAt(frame);
+          const lines=M.subs.find(s=>s.id===sub)?.text.split("|")||[];
+          const capTop=lines.length===2 ? 1386 : 1414;
+          for (const [i,a] of texts.entries()) {
+            let reason = "";
+            if (a.l<75 || a.r>961 || a.t<115 || a.b>1574) reason="可能超出安全区";
+            if (lines.length && i<texts.length-lines.length && a.b>capTop && a.t<2940-capTop && a.r>72 && a.l<956)
+              reason="可能被字幕遮住";
+            const key=beat+reason;
+            if (reason && !risks.has(key)) risks.set(key,{beat,frame,sub,text:a.text,reason});
+          }
+        }
+      } finally { c.fillText = draw; }
+      return {frames:frames.length,risks:[...risks.values()]};
+    }""",
+        sorted(frames),
+    )
 
 
 def proof(folder):
@@ -78,13 +122,29 @@ def proof(folder):
         if tl["beats"][0].get("poster"):
             _, vertical = image(p, 0, True)
             (folder / "cover-9x16.png").write_bytes(vertical)
+        safety = text_safety(p, tl, times)
         p.evaluate("cv.height=1440")
         _, png = image(p, 20, True)
         (folder / "cover.png").write_bytes(png)
+        lufs, peak = loudness(folder / "master.wav")
+        files = {
+            name: sha(folder / name)
+            for name in (
+                "episode.md",
+                "dictionary.json",
+                "captions.srt",
+                "cover.png",
+                "cover-9x16.png",
+            )
+            if (folder / name).is_file()
+        }
         save(
             folder / "preview.json",
             {
                 "chrome": b.version,
+                "safety": safety,
+                "files": files,
+                "audio": {"lufs": lufs, "true_peak": peak, "source": "WAV"},
                 "timeline": sha(folder / "timeline.json"),
                 "renderer": [sha(HERE / x) for x in RENDERER],
                 "frames": {k: v[0] for k, v in state.items()},
@@ -150,8 +210,12 @@ def frame_key(tl, i, proof):
             prev,
             b.get("pair"),
             b.get("poster"),
+            b.get("layout"),
+            tl["beats"][0].get("layout") if b["art"][0] == "双封面" else None,
             b.get("illustration"),
-            {k: b[k] for k in ("start", "end", "scene", "title", "art", "events")},
+            {k: b[k] for k in ("start", "end", "title", "art")},
+            {k: v for k, v in b["scene"].items() if k != "line"},
+            [{k: v for k, v in event.items() if k != "line"} for event in b["events"]],
             captions,
         ]
     )
@@ -236,6 +300,14 @@ def export(folder, progress=print):
         folder / "qa.json"
     )["sha256"]:
         return folder
+    if tl.get("post"):
+        review = preflight(
+            (folder / "episode.md").read_bytes().decode(),
+            (folder / "dictionary.json").read_bytes().decode(),
+            folder,
+        )
+        if any(r["label"] == "版本一致性" for r in review["checks"]):
+            raise ValueError("素材与预览不一致，请重新生成预览")
     count = tl["frames"]
     with tempfile.TemporaryDirectory(dir=folder) as work:
         tmp = Path(work)
@@ -301,6 +373,10 @@ def export(folder, progress=print):
         progress("全片解码 · 检查音量与帧数")
         qa = check(tmp / "video.mp4", tl)
         (tmp / "video.mp4").replace(folder / "video.mp4")
+        if tl.get("post"):
+            summary = report(tl, preview.get("safety"), {**qa, "source": "MP4"})
+            summary.update(version=tl["id"], mp4=qa["sha256"])
+            save(folder / "review.json", summary)
         with zipfile.ZipFile(
             tmp / "kit.zip", "w", compression=zipfile.ZIP_DEFLATED
         ) as z:
@@ -309,7 +385,7 @@ def export(folder, progress=print):
                 "cover.png",
                 *(["cover-9x16.png"] if (folder / "cover-9x16.png").is_file() else []),
                 "captions.srt",
-                *(["post.txt"] if "post" in tl else []),
+                *(["post.txt", "review.json"] if "post" in tl else []),
                 "master.wav",
                 "episode.md",
                 "timeline.json",

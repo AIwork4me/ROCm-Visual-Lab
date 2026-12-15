@@ -92,6 +92,7 @@ async function api(url, body) {
   return r;
 }
 function tab(name) {
+  pausePrevious();
   for (const k of ["edit", "inspect", "release"]) {
     $(k).setAttribute("aria-pressed", k === name);
     $(k + "box").hidden = k !== name;
@@ -101,6 +102,7 @@ function tab(name) {
   if (name === "release") {
     audio.pause();
     presentPost();
+    showAudit();
   }
   screenMode();
   if (M && !dirty()) paintTracks(Math.max(0, shown) * 1600);
@@ -138,6 +140,7 @@ function disable() {
     "insert",
     "import",
     "check",
+    "pick", "choose", "assist","restoreDraft","simulate","feedView","audit",
     "new",
     "all",
     "record",
@@ -153,7 +156,8 @@ function disable() {
   $("render").disabled = locked || changed() || !!version?.qa;
   $("save").disabled = locked || !changed();
   $("undo").disabled = locked || !undo.length;
-  $("repair").disabled = locked || changed();
+  $("repair").disabled = $("retake").disabled = locked || changed();
+  for (const id of ["listenLine","listenJoin","listenOld","returnOld"]) $(id).disabled = locked;
   screenMode();
   $("state").textContent = dirty()
     ? "稿件有改动 · 请生成预览"
@@ -225,7 +229,7 @@ function show(force = false) {
       time(audio.currentTime) + " / " + time(M.dur) + " · " + frame + " 帧";
     paintTracks(frame * 1600);
     const n = M.beats.findLastIndex((v) => v.start <= Math.round(audio.currentTime*48000));
-    if (!repeat && n !== ix && !audio.paused) select(n, false);
+    if (!repeat && listenUntil === null && n !== ix && !audio.paused) select(n, false);
   }
 }
 function tick() {
@@ -246,6 +250,7 @@ audio.onended = () => {
   if (repeat) seek(M.beats[ix].start / 48000, true);
 };
 audio.onplay = () => {
+  pausePrevious();
   $("play").textContent = "Ⅱ 暂停";
   tick();
 };
@@ -301,6 +306,7 @@ function step(i) {
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 document.onkeydown = (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (/INPUT|TEXTAREA|SELECT|BUTTON|VIDEO/.test(e.target.tagName) || busy || !$("draftCover").hidden) return;
   if ($("movie") && !$("movie").hidden && e.code !== "Space") return;
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -342,6 +348,8 @@ function select(n, start) {
   if (start) seek(b.start / 48000, true);
 }
 $("cue").onchange = () => {
+  pausePrevious();
+  phraseControls();
   const e = current(),
     fmt = (n) => (n / 48000).toFixed(2) + " s";
   const line = e.line || M.beats[ix].line;
@@ -413,6 +421,7 @@ $("undo").onclick = () => {
   }
 };
 function mount(item) {
+  clearApplication();
   audio.pause();
   stopIntro();
   $("movie")?.pause();
@@ -498,6 +507,7 @@ function mount(item) {
   for (const [file, label] of [
     ["video.mp4", "查看 MP4 ↗"],
     ...(M.post ? [["post.txt", "发布文案"]] : []),
+    ...(item.hasReport ? [["review.json","检查报告"]] : []),
     ["cover.png", "封面 · 3:4"],
     ...(item.verticalCover ? [["cover-9x16.png", "封面 · 9:16"]] : []),
     ["captions.srt", "字幕"],
@@ -599,6 +609,7 @@ for (let [btn, key] of [
   $(key).oninput = () => {
     audio.pause();
     if (key === "script") {
+      clearApplication();
       $("title").textContent = $("script").value.split("\n",1)[0].replace(/^\uFEFF?#\s+EP\d+[：:]\s*/, "") || "开始一条新短片";
       $("episode").textContent = "ROCm　/　编辑中";
       notify("");
@@ -662,7 +673,7 @@ async function follow(mode) {
   } while (s.busy);
   if (s.error) throw Error(s.error);
   if (s.id) {
-    const focus = (mode === "timing" || mode === "repair") && M
+    const focus = ["timing","repair","line"].includes(mode) && M
       ? {beat: M.beats[ix].id, cue: $("cue").value} : null;
     await refresh(s.id);
     if (focus && M) {
@@ -683,7 +694,7 @@ async function follow(mode) {
     }
     else if (M) {
       if (focus) {
-        notify("新版已保存，已回到刚才的分镜。点「听前后」复查。");
+        notify(mode === "line" ? "只重录了这一段。点「听这段」对照「听上一版」，再连听前后。" : "新版已保存，已回到刚才的分镜。点「听前后」复查。");
         return;
       }
       const n = M.takes.filter((t) => !t.reused).length;
@@ -709,6 +720,7 @@ async function run(mode) {
   busy = true;
   stopIntro();
   $("movie")?.pause();
+  pausePrevious();
   audio.pause();
   disable();
   notify("请求已提交…");
@@ -716,7 +728,7 @@ async function run(mode) {
     await api("/run", {
       ...values(),
       mode,
-      beat: M?.beats[ix]?.id || "",
+      beat: mode === "line" ? current().id : M?.beats[ix]?.id || "",
       offsets: edits,
     });
     await follow(mode);
@@ -729,6 +741,7 @@ for (let [id, mode] of Object.entries({
   build: "preview",
   render: "export",
   repair: "repair",
+  retake: "line",
   save: "timing",
   all: "all",
 }))
@@ -740,6 +753,82 @@ window.onbeforeunload = (e) => {
   }
 };
 window.onresize = () => paintTracks(shown * 1600);
+// Audition actual phrase boundaries. Subtitle timing can be nudged independently.
+const previousAudio = new Audio();
+let previousStop = 0;
+function pausePrevious() {
+  previousAudio.pause();
+  $("listenOld").textContent = "听上一版";
+}
+function trackPrevious() {
+  if (previousAudio.paused) return;
+  if (previousAudio.currentTime >= previousStop) pausePrevious();
+  else requestAnimationFrame(trackPrevious);
+}
+previousAudio.onplay = trackPrevious;
+previousAudio.onended = pausePrevious;
+previousAudio.onerror = () => notify("上一版录音暂时不可用，请检查本地文件。", true);
+
+function phraseWindow(timeline, id, padding = 0) {
+  const sub = timeline.subs.find(s => s.id === id);
+  const beat = timeline.beats.find(b => b.id === sub.beat);
+  const index = +id.split(".L")[1] - 1;
+  const at = j => (beat.start + (beat.cuts[j] - beat.cuts[0]) * 2) / 48000;
+  return [Math.max(0, at(index) - padding), Math.min(timeline.dur, at(index+1) + padding)];
+}
+
+function phraseControls() {
+  const line = current();
+  const visible = line && !line.action;
+  $("phrases").hidden = !visible;
+  if (!visible) return;
+  const index = +line.id.split(".L")[1] - 1;
+  $("phraseText").textContent = "第 " + (index+1) + " 段　" + M.beats[ix].text.split("\n")[index];
+  const compare = M.retake === line.id && M.parent;
+  $("listenOld").hidden = $("returnOld").hidden = !compare;
+  $("lineHelp").textContent = compare ?
+    "已保存独立版本。听听新旧语气和前后接缝，再决定用哪版。" :
+    "每行旁白为一段。重录另存新版，本镜对齐按新录音重算。";
+}
+
+function playPhrase(padding) {
+  pausePrevious();
+  const [start, stop] = phraseWindow(M, current().id, padding);
+  repeat = false;
+  $("loop").setAttribute("aria-pressed",false);
+  seek(start,true);
+  listenUntil = stop;
+}
+$("listenLine").onclick = () => playPhrase(0);
+$("listenJoin").onclick = () => playPhrase(0.65);
+$("listenOld").onclick = async () => {
+  if (!previousAudio.paused) return pausePrevious();
+  audio.pause();
+  const item = M, id = current().id;
+  const parent = await api("/version/" + M.parent);
+  if (busy || M !== item || current()?.id !== id || $("inspectbox").hidden) return;
+  const [start, stop] = phraseWindow(parent.timeline, id);
+  previousAudio.src = "/media/" + parent.id + "/master.wav";
+  previousAudio.currentTime = start;
+  previousAudio.playbackRate = +$("speed").value;
+  previousStop = stop;
+  $("listenOld").textContent = "暂停旧版";
+  startPlayback(previousAudio);
+};
+$("returnOld").onclick = async () => {
+  if (!confirmLoss()) return;
+  const id = current().id, n = ix;
+  const before = M, parent = await api("/version/" + M.parent);
+  if (before !== M || busy) return;
+  $("history").value = parent.id;
+  mount(parent);
+  select(n,false);
+  $("cue").value = id;
+  $("cue").onchange();
+  seek(phraseWindow(M,id)[0]);
+  notify("已切回上一版。重录版本仍可从历史记录打开。");
+};
+
 async function init() {
   await refresh(new URLSearchParams(location.search).get("version"));
   if ((await api("/status")).busy) {
@@ -753,4 +842,3 @@ async function init() {
     }
   }
 }
-init();
