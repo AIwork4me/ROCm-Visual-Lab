@@ -46,6 +46,9 @@ def proof(folder):
     with sync_playwright() as pw:
         b, p = page(pw, tl)
         times = {0, tl["frames"] - 1}
+        if tl["beats"][0].get("poster"):
+            # Include the opening transition in the reverse-seek comparison.
+            times.update(range(30, min(47, tl["frames"])))
         for beat in tl["beats"]:
             times.add((beat["start"] + beat["end"]) // 3200)
             for e in beat["events"]:

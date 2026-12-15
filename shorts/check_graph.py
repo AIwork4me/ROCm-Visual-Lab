@@ -56,6 +56,29 @@ def check(key):
         assert p.evaluate("version.id") == key and p.evaluate("!!version.qa")
         assert p.input_value("#profile") == "engineer-v1"
         p.evaluate("audio.muted=true")
+        # Cover and first frame share all artwork above the subtitle. Keep the
+        # grid and masthead fixed through the transition and on the feed cover.
+        assert p.evaluate("""() => {
+          const crop = height => c.getImageData(0, 0, cv.width, height).data;
+          const same = (a, b) => a.length === b.length && a.every((v,i) => v === b[i]);
+          renderAt(0, true);
+          const poster = crop(1380);
+          renderAt(0);
+          if (!same(poster, crop(1380))) return false;
+          renderAt(46);
+          const header = crop(190);
+          for (let f = 30; f <= 45; ++f) {
+            renderAt(f);
+            if (!same(header, crop(190))) return false;
+          }
+          const height = cv.height;
+          cv.height = 1440;
+          renderAt(20, true);
+          const matches = same(header, crop(190));
+          cv.height = height;
+          renderAt(0);
+          return matches;
+        }"""), "cover and opening artwork diverged"
         # Compare actual pixels at the same time with each animation held back.
         differences = p.evaluate("""() => M.beats.flatMap(b => b.events.map(e => {
           const at = e.at, frame = Math.ceil(at/1600)+6;

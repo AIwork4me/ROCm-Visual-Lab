@@ -23,12 +23,34 @@
 python shorts/examples/verify_graph.py
 python -m unittest discover
 .\start.bat --test
-python shorts/check_graph.py 20261215-130059-c7fde3c2
+python shorts/check_graph.py 20261215-131605-1d29cec1
 ```
 
 请在可用的本地 Python 环境中运行，确保 FFmpeg 在 PATH 中。最后一步需要先生成预览并导出，换成本机实际版本号。
 
-## 2026-12-15 实物检查
+## 2026-12-15 封面与首镜衔接回归
+
+基线 130aa33 · PRD Lite 2.3.1 · RVL05 · R05、R08、R09、R15 / A04、A06、A07、A13 相关部分。
+
+原版在第 1.5 秒同时切换整屏底色、标题和机器人位置。新版两张封面和首镜共用暖白方格纸及页眉。开场保留一秒完整文案，随后用半秒依次淡出标题、2.95x 和提问，原位显示计时对比。机器人延续原来的呼吸动作。过渡在旁白提示第一项数值变化前完成。
+
+- PASS。两张封面和过渡帧的页眉区逐像素相同，9:16 封面与首帧上方 1,380 行画布一致。对 82 个抽样帧逆序重绘，覆盖第 30–46 帧。18 个动画事件、44 条字幕和浏览器播放检查通过。8 项单元测试通过。
+- PASS。用 FFmpeg 将两版成片解码为 270×480 RGB24，对相邻帧各通道的绝对差取平均（0–255，首帧为 0）。原切点第 44→45 帧由 104.01 降至 1.17，第 29–46 帧间最大值由 104.01 降至 5.48。此项仅衡量像素变化。
+- PASS。原 9 段旁白全部复用，字幕、主 WAV 和 MP4 内的 AAC 流哈希与前版分别相同。9 镜完整重绘和导出检查用时 63.94 秒。H.264 1080×1920，30 fps，2,819 帧，93.967 秒，AAC 48 kHz。全片解码通过，音频相关系数 0.999995，−16.1 LUFS，−1.8 dBTP。素材包内 7 个文件逐字节核对通过。
+- PENDING_HUMAN。手机和平台预览、听审及发布。两个版本均留在本机，当前目录为 output/shorts/20261215-131605-1d29cec1/。opening.mp4 为本地开场预览，transition.jpg 为逐帧对照。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| video.mp4 | 66489a07b0b1ecfec31c791d5754297c466da4d30d437c77a685b67af9cad0e8 |
+| cover.png | 61acb5822f9f23c725ed7c989b95e1d02fde6e0259cd9f4fef911d4026ae2d1b |
+| cover-9x16.png | 72a5a93517aa7903f6206082eef4caaf5ce1f0a75195d8723b781d044f05982e |
+| master.wav | 8af7cb752c7b91f4748fdfd1b02b51859535e1d899d8dd299de0b3e6670cceca |
+| captions.srt | b8dc7e61431214a5f384bbcbe886dd2fc3c7d7e92adc11747567c2e128bbeae2 |
+| timeline.json | bd76820e4373edd94f82fe408a5317c1d6546df07a92be2b02973cc577741afa |
+| inspector.png | 7b720c2b7249c3aa83d81b34b3664badd7e7953a7fd73ef7e32373162dca3c56 |
+| kit.zip | c0249a1165a23cebf0e0b9b0b6a0df4a85f0090b64ad5afae14514e077b89924 |
+
+## 2026-12-15 旧版实物检查（130aa33）
 
 Windows 11 Build 26200 · Radeon 860M gfx1152 · 驱动 32.0.22032.14003 · Python 3.12.13 · torch 2.14.0+rocm10.2.0 · HIP 7.17.26434 · Qwen-TTS 0.1.1 · Chrome 158.0.8127.108。
 

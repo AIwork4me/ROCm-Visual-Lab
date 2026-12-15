@@ -107,118 +107,14 @@ function signal(pair, x, y, width, height, play, ink, rest) {
   });
 }
 
-// A 3:4 feed cover, with the same lockup inside the vertical opening shot.
-function graphCover(copy, opening = false) {
-  const [topic, benefit, result, lead, question, source] = copy;
-  const dark = "#111d34", hot = "#fa432c", gold = "#ffe535";
-  const cx = 540, cy = cv.height / 2;
-  c.fillStyle = hot;
-  c.fillRect(0, 0, 1080, cv.height);
-  group(cx, cy, 1, 0, () => {
-    for (let i = 0; i < 28; i++) {
-      group(0, 0, 1, (i * 2 * pi) / 28, () => {
-        path("M-6 -40 L-140 -1500 L60 -1500Z", "#ff6234", null);
-      });
-    }
-    fade(0.33, () => {
-      for (let y = -1000; y <= 1000; y += 22)
-        for (let x = -540; x < 540; x += 22) {
-          const r = cl((Math.abs(x) - 242) / 310) * 8;
-          if (r > 1) disc(x + (y % 44 ? 10 : 0), y, r, "#ad1633", null);
-        }
-    });
-  });
-  function lettering(str, x, y, size, width, color, stroke, extra, face = "Microsoft YaHei") {
-    group(x, y, 1, 0, () => {
-      c.font = '900 ' + size + 'px "' + face + '", "Microsoft YaHei"';
-      if (face === "Impact") c.letterSpacing = "12px";
-      c.textAlign = "center";
-      c.textBaseline = "alphabetic";
-      const box = c.measureText(str);
-      c.scale(width / box.width, 1);
-      const h = (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2;
-      c.strokeStyle = dark;
-      c.lineWidth = stroke;
-      if (color !== dark) c.strokeText(str, 0, h + 15);
-      c.strokeText(str, 0, h);
-      if (extra) {
-        c.strokeStyle = color;
-        c.lineWidth = extra;
-        c.strokeText(str, 0, h);
-      }
-      c.fillStyle = color;
-      c.fillText(str, 0, h);
-    });
-  }
-  const scale = opening ? 0.88 + 0.022 * ez(t / 1.4) : (cv.height === 1440 ? 1 : 0.97);
-  group(cx, opening ? 759 : cy, scale, 0, () => {
-    group(0, -540, 1, -0.047, () => {
-      box(-305 + 8, -93 + 11, 610, 186, 96, dark, dark, 11);
-      box(-305, -93, 610, 186, 96, gold, dark, 11);
-      lettering(topic, 0, 0, 135, 462, dark, 4, 0);
-      for (let side of [-1, 1]) {
-        [35, 83, 124, 66, 32].forEach((h, i) => {
-          const x = side * (346 + 28 * i);
-          const size = h * (opening ? 0.88 + 0.19 * sin(9 * t + i) : 1);
-          line(x, -size/2, x, size/2, dark, 24);
-          line(x, -size/2, x, size/2, W, 12);
-        });
-      }
-    });
-    group(0, -307, 1, -0.055, () =>
-      lettering(benefit, 0, 0, 192, 861, "#fffef3", 30, 5));
-    group(0, -6, 1 + (opening ? 0.025 * sin(pi * cl(t * 2)) : 0), -0.062, () => {
-      c.transform(1, 0, -0.095, 1, 0, 0);
-      lettering(result, 2, -12, 327, 925, gold, 32, 2, "Impact");
-    });
-    star(-434, -136, 62, W);
-    star(452, 91, 56, W);
-    star(487, 22, 21, gold);
-    group(-251, 378, 0.988, -0.09, () => {
-      bot(0, 0, 1, -0.05, "yay");
-      path("M-164 -22 V-44 Q-164 -155 0 -155 Q164 -155 164 -44 V-22", null, dark, 27);
-      path("M-164 -22 V-44 Q-164 -155 0 -155 Q164 -155 164 -44 V-22", null, "#57eed4", 13);
-      for (const side of [-1, 1]) {
-        box(161 * side - 24, -60, 48, 101, 20, T, dark, 9);
-        line(165 * side, -40, 165 * side, 20, W, 6);
-      }
-      group(-113, 89, 1, -0.38, () => {
-        line(0, -4, 0, 102, dark, 25);
-        line(-49, 105, 49, 105, dark, 23);
-        path("M-72 -55 V-33 Q-72 26 0 26 Q72 26 72 -33 V-55", null, dark, 14);
-        box(-50, -132, 100, 137, 49, "#c6e9fa", dark, 10);
-        for (let j = 0; j < 4; j++) line(-33, -95 + 20*j, 19, -95 + 20*j, dark, 9);
-        line(32, -81, 32, -56, W, 8);
-      });
-    });
-    group(209, 375, 1, -0.04, () => {
-      box(-253, -159, 537, 348, 71, dark, dark, 10);
-      box(-262, -176, 537, 348, 71, W, dark, 12);
-      path("M-255 -56 L-306 -2 L-255 24", W, dark, 12);
-      line(-258, -48, -258, 18, W, 17);
-      box(-212, 36, 431, 86, 10, gold, null);
-      txt(lead, 7, -83, 119, dark, 440);
-      txt(question, 28, 66, 100, dark, 486);
-    });
-    if (!opening) {
-      box(-454, 589, 908, 83, 43, dark, null);
-      txt(source, 0, 629, 41, W, 846);
-    }
-  });
+function timerPanel() {
+  card(95, 536, 828, 458, 35, N);
+  bot(748, 1163, 0.75, 0.09, "what");
+  spark(901, 1074, 0.69);
 }
 
-function graphShot(b, dt, cover, show, finish) {
-  const [kind, a, h] = b.art;
-  if (!["计时","派发","咖啡","配方","回放","调度","测速","校验","边界"].includes(kind)) return false;
-  const age = (name, fallback) => dt -
-    ((b.events.find(e => e.action === name)?.at ?? (b.start + fallback * (b.end - b.start))) - b.start) / 48000;
-  const first = age("reveal", 0.27), second = age("result", 0.65);
-  const g = ez(show), u = ez(finish);
-
-  title(b.scene.title, b.title, ["配方","调度","校验"].includes(kind) ? T : Y);
-
-  if (kind === "计时") {
-    card(95, 536, 828, 458, 35, N);
+function timerValues(a, h, dt, first, show, u, phase) {
+  fade(inout((phase - 0.58) / 0.42), () => {
     txt("技术稿  /  热态生成耗时中位数", o, 609, 43, W);
     [a, h].forEach((s, j) => {
       const y = 710 + j * 158, ratio = +s / Math.max(+a, +h);
@@ -228,11 +124,106 @@ function graphShot(b, dt, cover, show, finish) {
       box(155, y + 48, 701, 32, 16, D, null);
       if (k) box(155, y + 48, 701 * ratio * k, 32, 16, j ? T : Y, null);
     });
+  });
+  fade(inout((phase - 0.70) / 0.30), () => {
     gpu(334, 1163, 0.74, -0.08);
-    bot(748, 1163, 0.75, 0.09, "what");
-    spark(901, 1074, 0.69);
     txt("Qwen3-TTS   /   RX 7900 XTX", o, 1350, 44, N, 827, "Bahnschrift");
+  });
+}
+
+// Keep the grid, masthead and subtitle fixed. The number occupies the same
+// panel that will show the timing comparison when the narration reaches it.
+function graphCover(copy, phase) {
+  const [topic, benefit, result, lead, question, source] = copy;
+  const exit = inout(phase / 0.38);
+  const numberExit = inout((phase - 0.18) / 0.4);
+  const bubbleExit = inout((phase - 0.32) / 0.38);
+  const compact = cv.height === 1440;
+  const dx = compact ? 30 : 0;
+  group(dx, 0, 1, 0, () => {
+    timerPanel();
+    fade(1 - exit, () => {
+      group(o, 294 - exit * 15, 1, 0, () => {
+        txt(topic, 0, 0, 105, N, 492);
+        for (const side of [-1, 1]) {
+          [24, 55, 90, 46, 21].forEach((height, i) => {
+            const x = side * (279 + 25 * i);
+            const h = height * (1 + 0.13 * sin(7 * t + i));
+            line(x, -h / 2, x, h / 2, i === 2 ? R : N, 14);
+          });
+        }
+      });
+      group(o, 449 - exit * 15, 1, -0.023, () => {
+        path("M-371 -36 L379 -45 L350 57 L-394 54Z", Y, null);
+        txt(benefit, 0, -10, 149, N, 764);
+      });
+    });
+    fade(1 - numberExit, () => {
+      group(o, 764 - numberExit * 12, 1 - 0.045 * numberExit, -0.038, () => {
+        c.transform(1, 0, -0.069, 1, 0, 0);
+        c.font = 'bold 311px Impact, "Microsoft YaHei", sans-serif';
+        c.letterSpacing = "9px";
+        c.textAlign = "center";
+        c.textBaseline = "alphabetic";
+        const m = c.measureText(result);
+        const y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        c.scale(714 / m.width, 1);
+        c.fillStyle = "#ab5d1b";
+        c.fillText(result, 0, y + 11);
+        c.fillStyle = Y;
+        c.fillText(result, 0, y);
+      });
+      star(131, 597, 58, T);
+      star(876, 928, 52, W);
+      star(917, 860, 25, T);
+    });
+    fade(1 - bubbleExit, () => {
+      group(328 - 12 * bubbleExit, 1156, 1, -0.036, () => {
+        card(-228, -123, 456, 246, 43, W, 7);
+        path("M225 -61 L276 -25 L225 -6", W, N, 7);
+        line(226, -55, 226, -10, W, 11);
+        box(-190, 26, 378, 65, 9, T, null);
+        txt(lead, 0, -62, 90, N, 379);
+        txt(question, 15, 49, 84, N, 406);
+      });
+      txt(source, o, 1360, 39, N, 838);
+    });
+
+    fade(1 - bubbleExit, () => group(748, 1163 + sin(4 * t) * 7, 0.75, 0.09, () => {
+      path("M-164 -22 V-44 Q-164 -155 0 -155 Q164 -155 164 -44 V-22", null, N, 27);
+      path("M-164 -22 V-44 Q-164 -155 0 -155 Q164 -155 164 -44 V-22", null, T, 13);
+      for (const side of [-1, 1]) {
+        box(161 * side - 24, -60, 48, 101, 20, T, N, 9);
+        line(165 * side, -40, 165 * side, 20, W, 6);
+      }
+      group(-100, 88, 1, -0.3, () => {
+        line(0, -4, 0, 92, N, 23);
+        line(-49, 95, 49, 95, N, 21);
+        path("M-72 -55 V-33 Q-72 26 0 26 Q72 26 72 -33 V-55", null, N, 14);
+        box(-50, -132, 100, 137, 49, "#c6e9fa", N, 10);
+        for (let j = 0; j < 4; j++) line(-33, -95 + 20 * j, 19, -95 + 20 * j, N, 9);
+        line(32, -81, 32, -56, W, 8);
+      });
+    }));
+  });
+}
+
+function graphShot(b, dt, cover, show, finish, phase = 1) {
+  const [kind, a, h] = b.art;
+  if (!["计时","派发","咖啡","配方","回放","调度","测速","校验","边界"].includes(kind)) return false;
+  const age = (name, fallback) => dt -
+    ((b.events.find(e => e.action === name)?.at ?? (b.start + fallback * (b.end - b.start))) - b.start) / 48000;
+  const first = age("reveal", 0.27), second = age("result", 0.65);
+  const g = ez(show), u = ez(finish);
+
+  if (kind === "计时") {
+    fade(inout((phase - 0.38) / 0.42), () => title(b.scene.title, b.title, Y));
+    if (phase === 1) timerPanel();
+    timerValues(a, h, dt, first, show, u, phase);
+    return true;
   }
+
+  title(b.scene.title, b.title, ["配方","调度","校验"].includes(kind) ? T : Y);
 
   if (kind === "派发") {
     const z = ez((dt - 1.45) / 0.86);

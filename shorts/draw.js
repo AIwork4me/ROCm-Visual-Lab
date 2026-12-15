@@ -232,10 +232,25 @@ function renderAt(frame, cover = false) {
   let seen = [];
   // The first 1.5 seconds use the actual poster under the opening narration.
   const hook = i === 0 && b.poster;
-  const cut = hook ? Math.min(1.5, (b.end - b.start) / 48000, ...b.events.filter(e => e.action !== "boundary").map(e => (e.at - b.start) / 48000)) : 0;
+  const cut = hook ? Math.min(
+    1.5,
+    (b.end - b.start) / 48000,
+    ...b.events.filter(e => e.action !== "boundary").map(e => (e.at - b.start) / 48000),
+  ) : 0;
   if (hook && (cover || t < cut)) {
-    graphCover(b.poster, !cover);
+    // Ease into the first chart over the last half-second, before its first cue.
+    const phase = cover ? 0 : cl(1 - (cut - t) / Math.min(0.5, cut));
+    const timer = b.art[0] === "计时";
+    fade(timer ? 1 : 1 - inout(phase), () => graphCover(b.poster, phase));
     seen = b.events.filter(e => e.action === "boundary" && e.at <= sample).map(e => e.id);
+    if (timer) {
+      // Only the labels change. The card and the robot never leave the frame.
+      graphShot(b, t, false, 0, 0, phase);
+    } else {
+      fade(inout((phase - 0.58) / 0.42), () => {
+        seen = drawShot(b, i, sample, false);
+      });
+    }
   } else group(o, 916, 0.94 + 0.06 * alpha, 0, () =>
     group(-o, -916, 1, 0, () => {
       seen = drawShot(b, i, sample, cover);
