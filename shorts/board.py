@@ -9,6 +9,7 @@ import numpy as np
 
 from timeline import parse
 
+from .post import compose, split_post
 from .speech import dictionary, spoken
 
 SHAPES = {
@@ -58,8 +59,8 @@ def wrap(s):
     return s[:i].rstrip() + "|" + s[i:].lstrip()
 
 
-def read(md, raw):
-    md = md.removeprefix("\ufeff")
+def outline(md):
+    md, footer = split_post(md.removeprefix("\ufeff"))
     title = re.match(r"#\s+EP(\d{1,4})[：:]\s*([^\n]+)", md)
     if not title:
         raise ValueError("第 1 行请填写 # EP02：视频标题")
@@ -114,6 +115,8 @@ def read(md, raw):
             pair = Path(__file__).parent / "examples/verified-pair.json"
             b["pair"] = json.loads(pair.read_text("utf8"))
         if "封面" in f:
+            if not f["封面"]:
+                raise ValueError(f"第 {b['line']} 行分镜的封面为空，请填写六项短文案")
             n, cover = f["封面"][0]
             fields = [part.strip() for part in cover.split("|")]
             if (
@@ -146,8 +149,15 @@ def read(md, raw):
             ):
                 raise ValueError(f"第 {e['line']} 行请使用不重复的 reveal 或 result")
             seen.add(act)
-    spoken(beats, dictionary(raw))
-    return {"ep": title[1], "title": title[2].strip(), "beats": beats}
+    board = {"ep": title[1], "title": title[2].strip(), "beats": beats}
+    board["post"] = compose(board, footer)
+    return board
+
+
+def read(md, raw):
+    board = outline(md)
+    spoken(board["beats"], dictionary(raw))
+    return board
 
 
 def weight(s):

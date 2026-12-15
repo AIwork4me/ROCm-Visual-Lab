@@ -16,6 +16,7 @@ from voice import load, save, sha
 
 from . import conversation
 from .board import align, read, weight
+from .post import plain
 from .speech import OUT, REV, record
 
 RATE = 48000
@@ -286,6 +287,7 @@ def build(
     folder.mkdir(parents=True)
     for name, content in [
         ("episode.md", md),
+        ("post.txt", plain(b["post"])),
         ("description.txt", voice),
         ("dictionary.json", raw),
     ]:

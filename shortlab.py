@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from shorts import conversation
+from shorts.board import outline
 from shorts.export import export, proof
 from shorts.launch import KEY
 from shorts.produce import build, load, read
@@ -83,6 +84,7 @@ def home():
 def assets(name: str):
     if name not in (
         "app.js",
+        "release.js",
         "style.css",
         "art.js",
         "draw.js",
@@ -113,6 +115,7 @@ def media(key: str, name: str):
             "master.wav",
             "video.mp4",
             "captions.srt",
+            "post.txt",
             "kit.zip",
             "episode.md",
             "qa.json",
@@ -164,6 +167,19 @@ def version(key: str):
 @app.get("/status")
 def poll():
     return status.copy()
+
+
+class Draft(BaseModel):
+    script: str
+
+
+@app.post("/outline")
+def draft(q: Draft):
+    try:
+        board = outline(q.script)
+        return {**board, "beats": board["beats"][:1]}
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 @app.post("/check")

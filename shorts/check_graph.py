@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +119,53 @@ def check(key):
         p.eval_on_selector("video", "v => {v.muted=true;return v.play()}")
         p.wait_for_timeout(900)
         assert p.eval_on_selector("video", "v => v.currentTime > 0.4")
+        if "post" in timeline:
+            post = timeline["post"]
+            assert p.inner_text("#headline") == post["title"]
+            assert p.locator("#feed").evaluate(
+                "img=>img.complete && img.naturalWidth===1080"
+            )
+            # Isolate clipboard writes from the user's desktop.
+            p.evaluate("""() => {
+              Object.defineProperty(navigator, 'clipboard', {value: {
+                writeText: async text => { window.copiedText = text; }
+              }});
+            }""")
+            for button, field in [("#copyTitle", "title"), ("#copyBody", "body")]:
+                p.click(button)
+                assert p.evaluate("window.copiedText") == post[field]
+            p.click("#opening")
+            for _ in range(120):
+                p.wait_for_timeout(100)
+                if p.eval_on_selector("video", "v => v.paused && v.currentTime >= 5"):
+                    break
+            assert p.eval_on_selector(
+                "video", "v => v.paused && v.currentTime >= 5 && v.currentTime < 5.5"
+            )
+            with zipfile.ZipFile(folder / "kit.zip") as kit:
+                assert kit.testzip() is None
+                for name in kit.namelist():
+                    assert kit.read(name) == (folder / name).read_bytes()
+                assert (
+                    kit.read("post.txt").decode()
+                    == post["title"] + "\n\n" + post["body"] + "\n"
+                )
+            for width in (390, 768, 1360):
+                p.set_viewport_size({"width": width, "height": 900})
+                assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            p.click("#editCover")
+            assert p.evaluate("window.getSelection().toString().includes('2.95x')")
+            p.select_option("#samples", "template")
+            p.wait_for_selector("#draftCover:visible")
+            p.click("#release")
+            p.wait_for_selector("#record:visible")
+            assert "12 B" in p.inner_text("#headline")
+            assert "github.com" not in p.inner_text("#postText")
+            assert not p.is_visible("#kit") and not p.is_visible("video")
+            p.click("#revise")
+            assert p.evaluate(
+                "document.querySelector('#script').value.slice(document.querySelector('#script').selectionStart).startsWith('## 发布文案')"
+            )
         assert not errors, errors
         browser.close()
     print(

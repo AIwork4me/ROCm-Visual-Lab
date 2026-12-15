@@ -73,8 +73,14 @@ function tab(name) {
     $(k).setAttribute("aria-pressed", k === name);
     $(k + "box").hidden = k !== name;
   }
-  if (name !== "release") $("output").querySelector("video")?.pause();
-  if (name === "release") audio.pause();
+  if (stopAfterIntro !== null) audio.pause();
+  stopIntro();
+  if (name === "release") {
+    audio.pause();
+    presentPost();
+  }
+  screenMode();
+  if (M && !dirty()) paintTracks(Math.max(0, shown) * 1600);
 }
 function disable() {
   const locked = busy || !M || dirty();
@@ -98,6 +104,7 @@ function disable() {
     $(id).disabled = locked;
   for (let id of [
     "script",
+    "samples",
     "voice",
     "dictionary",
     "profile",
@@ -109,17 +116,21 @@ function disable() {
     "check",
     "new",
     "all",
+    "record",
+    "revise",
+    "editCover",
+    "opening",
     "build",
     "edit",
   ])
     $(id).disabled = busy;
   for (let el of $("list").children) el.disabled = locked;
-  $("release").disabled = locked || changed();
+  $("release").disabled = busy || changed();
   $("render").disabled = locked || changed() || !!version?.qa;
   $("save").disabled = locked || !changed();
   $("undo").disabled = locked || !undo.length;
   $("repair").disabled = locked || changed();
-  $("empty").hidden = !!M && !dirty();
+  screenMode();
   $("state").textContent = dirty()
     ? "稿件有改动 · 请生成预览"
     : M
@@ -128,7 +139,7 @@ function disable() {
         M.dur.toFixed(1) +
         " 秒　/　" +
         (changed() ? "调整待保存" : version.qa ? "已导出 · 待审阅" : "待试听")
-      : "等待导入";
+      : "先看封面与文案 · 未录音";
 }
 function paintTracks(sample) {
   const w = track.clientWidth || 950,
@@ -221,7 +232,11 @@ function seek(s, play = false) {
 }
 function toggle() {
   if (!M || busy || dirty()) return;
-  $("output").querySelector("video")?.pause();
+  if ($("movie") && !$("movie").hidden) {
+    const v = $("movie");
+    if (v.paused) v.play(); else v.pause();
+    return;
+  }
   if (audio.paused) audio.play();
   else audio.pause();
 }
@@ -248,7 +263,8 @@ function step(i) {
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 document.onkeydown = (e) => {
-  if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) || busy) return;
+  if (/INPUT|TEXTAREA|SELECT|BUTTON|VIDEO/.test(e.target.tagName) || busy) return;
+  if ($("movie") && !$("movie").hidden && e.code !== "Space") return;
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
     e.preventDefault();
     if (e.code === "Space") toggle();
@@ -353,6 +369,10 @@ $("undo").onclick = () => {
 };
 function mount(item) {
   audio.pause();
+  stopIntro();
+  $("movie")?.pause();
+  $("movie")?.remove();
+  draft = null;
   version = item;
   window.history.replaceState(
     null,
@@ -380,6 +400,7 @@ function mount(item) {
     paintTracks(0);
     tab("edit");
     disable();
+    previewPost().catch(fail);
     return;
   }
   $("list").replaceChildren(
@@ -406,8 +427,10 @@ function mount(item) {
   show(true);
   tab("inspect");
   if (item.qa) {
-    const info = document.createElement("p"),
-      video = document.createElement("video");
+    const info = $("playerInfo"), video = document.createElement("video");
+    video.id = "movie";
+    video.playsInline = true;
+    video.hidden = true;
     info.textContent =
       "全片解码通过 · " +
       item.qa.frames +
@@ -421,11 +444,11 @@ function mount(item) {
     video.controls = true;
     video.preload = "metadata";
     video.onplay = () => audio.pause();
-    $("output").append(info, video);
+    document.querySelector(".stage").append(video);
   }
   for (const [file, label] of [
     ["video.mp4", "查看 MP4 ↗"],
-    ["kit.zip", "下载素材包"],
+    ...(M.post ? [["post.txt", "发布文案"]] : []),
     ["cover.png", "封面 · 3:4"],
     ...(item.verticalCover ? [["cover-9x16.png", "封面 · 9:16"]] : []),
     ["captions.srt", "字幕"],
@@ -452,13 +475,7 @@ async function refresh(id) {
     ...data.history.map(
       (r) =>
         new Option(
-          "EP" +
-            r.ep +
-            " · " +
-            r.title +
-            " · " +
-            r.id.slice(9, 15) +
-            (r.exported ? " ✓" : ""),
+          (r.exported ? "✓ " : "") + "EP" + r.ep + " · " + r.id.slice(9, 15).match(/../g).join(":") + " · " + r.title,
           r.id,
         ),
     ),
@@ -481,12 +498,31 @@ $("history").onchange = async () => {
   mount(await api("/version/" + id));
   notify("");
 };
-for (const k of ["edit", "inspect", "release"]) $(k).onclick = () => tab(k);
-$("new").onclick = async () => {
-  if (!confirmLoss()) return;
-  let script = await (await fetch("/ui/template.md")).text();
+for (const k of ["edit", "inspect"]) $(k).onclick = () => tab(k);
+$("release").onclick = async () => {
+  notify("");
+  if (!M || dirty()) await previewPost(true);
+  else tab("release");
+};
+$("record").onclick = () => run("preview");
+$("revise").onclick = revise;
+$("editCover").onclick = editCover;
+$("opening").onclick = playIntro;
+$("copyTitle").onclick = () => copyText("headline", "标题");
+$("copyBody").onclick = () => copyText("postText", "正文");
+async function example(name) {
+  if (!name || !confirmLoss()) return;
+  const response = await fetch("/ui/" + name + ".md");
+  if (!response.ok) throw Error("示例暂时无法读取，请检查本地服务。");
+  const script = await response.text();
   mount({ ...values(), script, id: "", profile: "engineer-v1", voice: $("profile").options[0].text });
-  notify("替换标题、旁白和画面内容。先检查分镜，然后生成预览。");
+  notify("在「成片与文案」先看发布草稿。检查分镜和读音后，再生成预览。");
+}
+$("new").onclick = () => example("template");
+$("samples").onchange = () => {
+  const name = $("samples").value;
+  $("samples").value = "";
+  example(name);
 };
 for (let [btn, key] of [
   ["import", "script"],
@@ -505,6 +541,8 @@ for (let [btn, key] of [
   };
   $(key).oninput = () => {
     audio.pause();
+    draft = null;
+    if (M && !dirty()) show(true);
     disable();
     paintTracks(0);
     $("checklist").textContent = "";
@@ -532,6 +570,7 @@ $("check").onclick = async () => {
   $("checklist").textContent = "";
   notify("");
   const r = await api("/check", values());
+  if (!M || dirty()) await previewPost();
   $("checklist").textContent =
     "结构通过 · " +
     r.beats.length +
@@ -565,7 +604,10 @@ async function follow(mode) {
   if (s.error) throw Error(s.error);
   if (s.id) {
     await refresh(s.id);
-    if (mode === "export") tab("release");
+    if (mode === "export") {
+      tab("release");
+      notify(version.qa.reusedVideo ? "原片校验通过，已沿用视频并更新素材包。" : "成片已导出，请回看开场。");
+    }
     else if (M) {
       const n = M.takes.filter((t) => !t.reused).length;
       notify(
@@ -588,6 +630,8 @@ async function run(mode) {
   )
     return;
   busy = true;
+  stopIntro();
+  $("movie")?.pause();
   audio.pause();
   disable();
   notify("请求已提交…");

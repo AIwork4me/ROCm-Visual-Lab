@@ -4,6 +4,8 @@ import base64
 import concurrent.futures
 import json
 import os
+import re
+import shutil
 import subprocess as sp
 import tempfile
 import time
@@ -14,6 +16,7 @@ from playwright.sync_api import sync_playwright
 
 from voice import digest, load, save, sha
 
+from .post import plain
 from .produce import loudness
 
 HERE = Path(__file__).parent
@@ -183,6 +186,35 @@ def frames(tl, i, proof, tmp, cache):
     work.replace(archive)
 
 
+def same_movie(folder, tl, preview):
+    """A post-only edit can reuse an intact MP4, including manually tuned timing."""
+    key = tl.get("parent") or ""
+    if not re.fullmatch(r"\d{8}-\d{6}-[a-f0-9]{8}", key):
+        return None
+    parent = folder.parent / key
+    source = parent / "video.mp4"
+    qa = load(parent / "qa.json", {})
+    if (
+        qa.get("decode") != "PASS"
+        or not source.is_file()
+        or sha(source) != qa.get("sha256")
+    ):
+        return None
+    before = load(parent / "preview.json", {})
+    path = parent / "timeline.json"
+    if not path.is_file() or before.get("timeline") != sha(path):
+        return None
+    old = load(path)
+    if tl["audio"] != old["audio"] or len(tl["beats"]) != len(old["beats"]):
+        return None
+    if all(
+        frame_key(tl, i, preview) == frame_key(old, i, before)
+        for i in range(len(tl["beats"]))
+    ):
+        return source
+    return None
+
+
 def export(folder, progress=print):
     start = time.perf_counter()
     tl = load(folder / "timeline.json")
@@ -194,6 +226,11 @@ def export(folder, progress=print):
         raise ValueError("声音校验失败")
     if load(folder / "preview.json")["renderer"] != [sha(HERE / x) for x in RENDERER]:
         raise ValueError("画面引擎已升级，请先重新生成预览")
+    if (
+        "post" in tl
+        and (folder / "post.txt").read_bytes() != plain(tl["post"]).encode()
+    ):
+        raise ValueError("发布文案已变，请在分镜中修改并重新预览")
     if (folder / "qa.json").exists() and sha(folder / "video.mp4") == load(
         folder / "qa.json"
     )["sha256"]:
@@ -205,55 +242,61 @@ def export(folder, progress=print):
         cache = folder.parent / "frames"
         cache.mkdir(exist_ok=True)
         preview = load(folder / "preview.json")
-        groups = min(6, max(1, (os.cpu_count() or 2) // 3))
-        progress(f"绘制 {count} 帧 · 1080 × 1920")
-        with concurrent.futures.ThreadPoolExecutor(groups) as pool:
-            reused = list(
-                filter(
-                    None,
-                    pool.map(
-                        lambda i: frames(tl, i, preview, tmp, cache),
-                        range(len(tl["beats"])),
-                    ),
+        source = same_movie(folder, tl, preview)
+        if source:
+            progress("画面和音轨未变，沿用原片")
+            shutil.copyfile(source, tmp / "video.mp4")
+            reused = [b["id"] for b in tl["beats"]]
+        else:
+            groups = min(6, max(1, (os.cpu_count() or 2) // 3))
+            progress(f"绘制 {count} 帧 · 1080 × 1920")
+            with concurrent.futures.ThreadPoolExecutor(groups) as pool:
+                reused = list(
+                    filter(
+                        None,
+                        pool.map(
+                            lambda i: frames(tl, i, preview, tmp, cache),
+                            range(len(tl["beats"])),
+                        ),
+                    )
                 )
+            progress("合成画面和旁白")
+            sp.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-y",
+                    "-framerate",
+                    "30",
+                    "-i",
+                    tmp / "%05d.jpg",
+                    "-i",
+                    folder / "master.wav",
+                    "-vf",
+                    "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
+                    "-colorspace",
+                    "bt709",
+                    "-color_primaries",
+                    "bt709",
+                    "-color_trc",
+                    "bt709",
+                    "-c:v",
+                    "libx264",
+                    "-crf",
+                    "18",
+                    "-preset",
+                    "veryfast",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "192k",
+                    "-movflags",
+                    "+faststart",
+                    tmp / "video.mp4",
+                ],
+                check=True,
             )
-        progress("合成画面和旁白")
-        sp.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-y",
-                "-framerate",
-                "30",
-                "-i",
-                tmp / "%05d.jpg",
-                "-i",
-                folder / "master.wav",
-                "-vf",
-                "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
-                "-colorspace",
-                "bt709",
-                "-color_primaries",
-                "bt709",
-                "-color_trc",
-                "bt709",
-                "-c:v",
-                "libx264",
-                "-crf",
-                "18",
-                "-preset",
-                "veryfast",
-                "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
-                "-movflags",
-                "+faststart",
-                tmp / "video.mp4",
-            ],
-            check=True,
-        )
         progress("全片解码 · 检查音量与帧数")
         qa = check(tmp / "video.mp4", tl)
         (tmp / "video.mp4").replace(folder / "video.mp4")
@@ -265,6 +308,7 @@ def export(folder, progress=print):
                 "cover.png",
                 *(["cover-9x16.png"] if (folder / "cover-9x16.png").is_file() else []),
                 "captions.srt",
+                *(["post.txt"] if "post" in tl else []),
                 "master.wav",
                 "episode.md",
                 "timeline.json",
@@ -273,6 +317,11 @@ def export(folder, progress=print):
         (tmp / "kit.zip").replace(folder / "kit.zip")
         save(
             folder / "qa.json",
-            dict(qa, reusedShots=reused, renderSeconds=time.perf_counter() - start),
+            dict(
+                qa,
+                reusedShots=reused,
+                reusedVideo=bool(source),
+                renderSeconds=time.perf_counter() - start,
+            ),
         )
     return folder

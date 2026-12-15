@@ -30,11 +30,17 @@
           <nav>
             <button id="edit">01　分镜稿</button
             ><button id="inspect">02　对齐预览</button
-            ><button id="release">03　成片</button>
+            ><button id="release">03　成片与文案</button>
           </nav>
           <div id="editbox" class="pane">
             <div class="row">
-              <strong>粘贴或导入 Markdown</strong>
+              <strong>分镜稿</strong>
+              <select id="samples" aria-label="载入示例分镜">
+                <option value="">载入示例…</option>
+                <option value="hip-graph">AI 配音 · HIP Graph</option>
+                <option value="template">张量 · 共享存储</option>
+                <option value="EP02">显存 · 精度取舍</option>
+              </select>
               <div class="spacer"></div>
               <label class="file"
                 >导入 .md<input
@@ -137,29 +143,50 @@
             </div>
           </div>
           <div id="releasebox" class="pane" hidden>
-            <h2>导出竖屏短片</h2>
-            <p>
-              导出前，先听中英术语和数字，确认动画跟得上讲解。画面已包含字幕，另存的
-              SRT 供编辑使用。
-            </p>
-            <button id="render" class="primary">导出 MP4 草稿</button>
+            <div class="row">
+              <strong>封面与发布文案</strong>
+              <div class="spacer"></div>
+              <button id="editCover">改封面</button>
+              <button id="revise">改文案</button>
+              <button id="record" class="primary">生成预览 →</button>
+              <button id="render" class="primary">导出 MP4 草稿</button>
+              <a id="kit" class="link primary" hidden>下载素材包 ↓</a>
+            </div>
+            <div class="post">
+              <div class="post-head">
+                <img id="feed" alt="3:4 信息流封面" />
+                <div>
+                  <small id="counter"></small>
+                  <h2 id="headline"></h2>
+                  <div class="row">
+                    <button id="copyTitle">复制标题</button>
+                    <button id="copyBody">复制正文</button>
+                    <span id="copied" role="status"></span>
+                  </div>
+                </div>
+              </div>
+              <div id="copyNotes" hidden></div>
+              <div id="postText"></div>
+            </div>
+            <small id="review"></small>
             <div id="output"></div>
-            <p>成片保存在本机。手机审阅和发布由你完成。</p>
           </div>
         </section>
         <section class="panel viewer">
           <div class="row">
-            <b>9:16　实时预览</b>
+            <b id="screenLabel">9:16　实时预览</b>
             <div class="spacer"></div>
-            <label><input id="safe" type="checkbox" /> 安全区</label>
+            <button id="opening" hidden>▶ 看前 5 秒</button>
+            <label id="safety"><input id="safe" type="checkbox" /> 安全区</label>
           </div>
           <div class="stage">
             <canvas id="art" width="1080" height="1920"></canvas>
+            <img id="draftCover" alt="9:16 封面预览" hidden />
             <div id="guide" hidden></div>
             <span id="empty">先生成旁白，再看动画</span>
           </div>
           <audio id="sound" preload="auto"></audio>
-          <div class="row control">
+          <div class="row control" id="transport">
             <button id="play">▶ 播放</button><button id="prev">−1 帧</button
             ><button id="next">+1 帧</button
             ><select id="speed" aria-label="语速">
@@ -171,14 +198,15 @@
               <option>2</option>
             </select>
           </div>
-          <div class="row">
+          <div class="row" id="position">
             <small id="now"></small>
             <div class="spacer"></div>
             <small id="phase"></small>
           </div>
+          <small id="playerInfo" hidden></small>
         </section>
       </div>
-      <div class="panel timeline">
+      <div class="panel timeline" id="timeline">
         <div class="row">
           <strong>声音时间轴</strong
           ><span id="help">点击任意位置跳转 · 空格播放 · 左右逐帧</span>
@@ -189,6 +217,7 @@
     <script src="/ui/art.js"></script>
     <script src="/ui/graph.js"></script>
     <script src="/ui/draw.js"></script>
+    <script src="/ui/release.js"></script>
     <script src="/ui/app.js"></script>
   </body>
 </html>
