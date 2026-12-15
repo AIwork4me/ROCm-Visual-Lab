@@ -16,6 +16,14 @@ The **silent replay** uses the timing and captions of a real 93.97-second export
 
 The 2.95× figure belongs to the [Qwen3-TTS-ROCm experiment](https://github.com/AIwork4me/Qwen3-TTS-ROCm), measured across two VoiceDesign workloads on an RX 7900 XTX. The video was made on a Radeon 860M. The [experiment notes](shorts/hip-graph.md) explain the statistics and an extra-long input that produced different results.
 
+## How was this short made?
+
+Choose **05 · 这条视频怎么做的？** in the same offline player. Jump to shot three. Watch for the bracket under the four blocks, then see how the [Markdown storyboard](shorts/examples/visual-lab.md) ties it to the words “four bytes.”
+
+![Four frames from the 90.7-second tutorial showing the opening, the bracket, the Markdown cue and a 100 ms timing adjustment.](docs/images/visual-lab.webp)
+
+In the workbench, try changing `1份稿` to `一份稿` on the cover line. Both covers and the post title update before you record a single word.
+
 ## Make a short on Windows
 
 If you already use VoiceDesignStudio, place the two repositories next to each other. In the Visual Lab directory, run the checks and launch the workbench.
@@ -39,8 +47,8 @@ Open the [local workbench](http://127.0.0.1:8793/). The HIP Graph example opens 
 
 | Step | Try this |
 | --- | --- |
-| **01 分镜稿** · Storyboard | Pick a sample with **载入示例**. Check your script with **检查分镜**. Visit step 03 for static covers and copy before recording. Click **生成预览** when ready. |
-| **02 对齐预览** · Timing | Pick a cue and press **听前后** to hear it in context. Nudge the animation or caption by 100 ms. Use **保存为新版** to keep the previous version. |
+| **01 分镜稿** · Storyboard | Pick a sample with **载入示例**. Switch between 3:4 and 9:16 covers as you write. Use **检查分镜** to check pronunciations and jump to a line. Click **生成预览** when ready. |
+| **02 对齐预览** · Timing | Press **听前后** to play a short excerpt around a cue. Nudge it by 100 ms. **保存为新版** saves a new version and returns you to the same cue. |
 | **03 成片与文案** · Video and copy | Check the first five seconds with **看前 5 秒**. Export with **导出 MP4 草稿**. Review the actual video, copy the title and body separately, then download **下载素材包**. |
 
 ![The workbench shows the feed cover and editable source links beside the finished timing comparison.](docs/images/release.png)

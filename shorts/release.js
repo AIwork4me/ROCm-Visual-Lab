@@ -1,5 +1,26 @@
 // Presentation only. Claims, numbers and the exported text come from the same board.
 let draft = null;
+let compactCover = false, draftTimer, revision = 0;
+function savedDraft() {
+  if (!M?.post || !version.verticalCover || !M.beats[0].poster) return null;
+  return { ...M, feed: media("cover.png"), vertical: media("cover-9x16.png") };
+}
+
+function queueDraft() {
+  clearTimeout(draftTimer);
+  revision++;
+  if (M && !dirty()) {
+    draft = savedDraft();
+    $("title").textContent = M.title;
+    $("episode").textContent = "ROCm　/　EP. " + M.ep + "　/　" + $("voiceName").textContent;
+    return;
+  }
+  if (draft) $("draftAdvice").textContent = "正在更新预览…";
+  draftTimer = setTimeout(() => {
+    if (!busy && !$("editbox").hidden) previewPost().catch(draftIssue);
+  }, 330);
+}
+
 let stopAfterIntro = null;
 
 // The static poster has no timeline. Draw it with the same canvas functions as
@@ -33,18 +54,43 @@ function sketch(board) {
 
 async function previewPost(open = false) {
   const script = value("script"), item = version;
-  const board = await api("/outline", {script});
-  if (item !== version || script !== value("script") || busy) return;
-  const covers = board.beats[0].poster ? sketch(board) : {};
+  clearTimeout(draftTimer);
+  const seq = ++revision;
+  let board;
+  try {
+    board = await api("/outline", {script});
+  } catch (e) {
+    if (seq !== revision || item !== version || busy) return;
+    throw e;
+  }
+  if (seq !== revision || item !== version || script !== value("script") || busy) return;
+  const poster = board.beats[0].poster;
+  // Changing a caption or paragraph should not redraw two full-size covers.
+  const same = draft?.vertical && board.ep === draft.ep &&
+    JSON.stringify(poster) === JSON.stringify(draft.beats[0].poster);
+  const covers = same ? {feed: draft.feed, vertical: draft.vertical} : poster ? sketch(board) : {};
   draft = {...board, ...covers};
   $("title").textContent = board.title;
+  $("draftAdvice").textContent = board.post.notes.join(" ");
   $("episode").textContent = "ROCm　/　EP. " + board.ep + "　/　" + $("voiceName").textContent;
   if (open) tab("release");
   else screenMode();
 }
 
+function draftIssue(error) {
+  if (draft) $("draftAdvice").textContent = "保留上次预览 · " + error.message;
+  else $("empty").textContent = error.message;
+}
+
 function screenMode() {
-  const staticOnly = !M || dirty();
+  const editing = !$("editbox").hidden;
+  const staticOnly = !M || dirty() || (editing && !!draft);
+  if (editing && draft) {
+    const title = draft.post.title;
+    $("draftCount").textContent = "发布标题  ·  " + Array.from(title).length + " 字";
+    $("draftHeadline").textContent = title;
+    if (M && !dirty()) $("draftAdvice").textContent = draft.post.notes.join(" ");
+  }
   const release = !$("releasebox").hidden;
   const movie = !staticOnly && release && !!version.qa;
   const video = $("movie");
@@ -52,13 +98,23 @@ function screenMode() {
     video.hidden = !movie;
     if (!movie) video.pause();
   }
-  $("screenLabel").textContent = movie ? "9:16　成片回看" :
+  const small = staticOnly && !release && compactCover && !!draft?.feed;
+  $("ratios").hidden = !staticOnly || release || !draft?.feed;
+  $("compact").setAttribute("aria-pressed", small);
+  $("vertical").setAttribute("aria-pressed", !small);
+  $("draftSummary").hidden = !staticOnly || release || !draft;
+  document.querySelector(".stage").classList.toggle("feedAspect", small);
+  $("screenLabel").textContent = small ? "3:4　信息流封面" : movie ? "9:16　成片回看" :
     staticOnly ? "9:16　封面预览" : "9:16　实时预览";
   $("art").hidden = movie || staticOnly;
   $("draftCover").hidden = !staticOnly || !draft?.vertical;
-  if (staticOnly && draft?.vertical) $("draftCover").src = draft.vertical;
+  if (staticOnly && draft?.vertical) {
+    $("draftCover").alt = small ? "3:4 信息流封面" : "9:16 封面预览";
+    const src = small ? draft.feed : draft.vertical;
+    if ($("draftCover").getAttribute("src") !== src) $("draftCover").src = src;
+  }
   $("empty").hidden = !staticOnly || !!draft?.vertical;
-  $("empty").textContent = draft ? "生成预览后查看首镜" : "检查分镜，预览封面";
+  $("empty").textContent = draft ? "生成预览后查看首镜" : "正在读取分镜…";
   $("opening").hidden = !release || staticOnly;
   $("playerInfo").hidden = !movie;
   for (const id of ["transport", "position", "safety", "timeline"])
@@ -126,7 +182,7 @@ function playIntro() {
     select(0, false);
   }
   player.currentTime = 0;
-  player.play().catch(fail);
+  startPlayback(player);
   function watch() {
     if (player.paused || player.currentTime >= 5) {
       player.pause();
@@ -140,14 +196,7 @@ function editCover() {
   tab("edit");
   const el = $("script");
   const match = /####\s+封面\s*\n[ \t]*([^\n]+)/.exec(el.value);
-  if (match) {
-    el.focus();
-    el.scrollTop = 0;
-    el.setSelectionRange(match.index + match[0].length - match[1].length, match.index + match[0].length);
-    // Center the selected line, retaining the original Markdown verbatim.
-    const lines = el.value.slice(0, el.selectionStart).split("\n").length;
-    el.scrollTop = lines * parseFloat(getComputedStyle(el).lineHeight) - el.clientHeight / 2;
-  }
+  if (match) focusLine(el.value.slice(0, match.index).split("\n").length + 1);
 }
 
 function revise() {

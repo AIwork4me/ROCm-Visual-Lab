@@ -20,7 +20,7 @@ from .post import plain
 from .produce import loudness
 
 HERE = Path(__file__).parent
-RENDERER = ("art.js", "graph.js", "draw.js")
+RENDERER = ("art.js", "graph.js", "tour.js", "draw.js")
 
 
 def page(pw, timeline):
@@ -150,6 +150,7 @@ def frame_key(tl, i, proof):
             prev,
             b.get("pair"),
             b.get("poster"),
+            b.get("illustration"),
             {k: b[k] for k in ("start", "end", "scene", "title", "art", "events")},
             captions,
         ]

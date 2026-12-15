@@ -12,6 +12,10 @@
   header b {font:900 26px Arial;letter-spacing:-2px;color:#ed502c;margin-right:6px}
   small, footer {font-size:14px;color:#536575;font-weight:400;letter-spacing:0}
   header small, .controls output {margin-left:auto}
+  nav {display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+  nav a {padding:7px 13px;background:white;border-radius:9px;font-size:14px;font-weight:650;text-decoration:none}
+  nav a:hover {text-decoration:underline}
+  nav a[aria-current] {background:#086858;color:white}
   a {color:#076556;text-underline-offset:4px}
   article {display:grid;grid-template-columns:40% minmax(0,1fr);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 40px #1326380d}
   .stage {background:#132638;color:#fff;padding:26px;display:grid;gap:12px;align-content:center}
@@ -49,6 +53,10 @@
 </style>
 <main>
   <header><div><b>///</b> ROCm Visual Lab</div><small>离线演示 · 无声</small></header>
+  <nav aria-label="选择演示">
+    <a id="ep04" href="./demo.html?ep=04">04 · HIP Graph</a>
+    <a id="ep05" href="./demo.html?ep=05">05 · 这条视频怎么做的？</a>
+  </nav>
   <article>
     <div class="stage">
       <canvas id="art" width="1080" height="1920" aria-label="按实际旁白时间轴播放的 HIP Graph 动画"></canvas>
@@ -58,7 +66,7 @@
     <section>
       <div class="kicker">EP. 04　/　QWEN3-TTS　·　HIP GRAPH</div>
       <h1 id="subject"></h1>
-      <p>用一杯拿铁，讲清 CPU 怎么少派几次活。<br>点选分镜，从你感兴趣的地方开始看。</p>
+      <p id="story">用一杯拿铁，讲清 CPU 怎么少派几次活。<br>点选分镜，从你感兴趣的地方开始看。</p>
       <div class="bar">
         <button id="scenes" aria-pressed="true">9 个分镜</button>
         <button id="copy" aria-pressed="false">发布文案</button>
@@ -67,14 +75,27 @@
       <div id="post" hidden></div>
     </section>
   </article>
-  <footer>使用实测旁白时间轴和字幕。此演示不含音频，正式导出为有声 MP4。<a href="../shorts/examples/hip-graph.md">查看分镜原稿 ↗</a></footer>
+  <footer>使用实测旁白时间轴和字幕。此演示不含音频，正式导出为有声 MP4。<a id="source" href="../shorts/examples/hip-graph.md">查看分镜原稿 ↗</a></footer>
 </main>
 <script src="../shorts/art.js"></script>
 <script src="../shorts/graph.js"></script>
+<script src="../shorts/tour.js"></script>
 <script src="../shorts/draw.js"></script>
 <script src="demo-data.js"></script>
+<script src="tour-data.js"></script>
 <script>
   const byId = id => document.getElementById(id);
+  const selfTour = new URLSearchParams(location.search).get("ep") === "05";
+  byId(selfTour ? "ep05" : "ep04").setAttribute("aria-current","page");
+  if (selfTour) {
+    M = tourData;
+    document.title = "ROCm Visual Lab · 从 Markdown 到短视频";
+    byId("art").setAttribute("aria-label","按实际旁白时间轴回放的制作演示");
+    document.querySelector(".kicker").textContent = "EP. 05　/　MARKDOWN　·　ROCm VISUAL LAB";
+    byId("story").textContent = "先点第三镜，盯住四个小方块下面的括号。下一镜公开原稿，看看哪几个字让它出现。";
+    byId("source").href = "../shorts/examples/visual-lab.md";
+  }
+  byId("scenes").textContent = M.beats.length + " 个分镜";
   const seek = byId("seek"), play = byId("play"), chapters = byId("chapters");
   const clock = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
   let current = -1, start, request = null;
@@ -114,7 +135,12 @@
     time.textContent = clock(b.start / 48000);
     title.textContent = b.title;
     row.append(time, b.scene.title, title);
-    row.onclick = () => {display(Math.ceil(b.start / 1600)); resume()};
+    row.onclick = () => {
+      display(Math.ceil(b.start / 1600));
+      if (matchMedia("(max-width: 820px)").matches)
+        document.querySelector(".stage").scrollIntoView({block:"nearest"});
+      resume();
+    };
     chapters.append(row);
   }
   const result = M.beats[0].poster[2].replace(/x$/, "倍");
