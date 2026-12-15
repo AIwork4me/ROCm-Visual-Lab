@@ -2,7 +2,7 @@
 
 **一份 Markdown 分镜，生成有声短片、双版封面和发布文案。** 在 Windows 上用 AMD GPU 本地配音。
 
-[English](README.en.md)　·　[下载体验版 ZIP](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/feat/hip-graph-voice-timeline.zip)　·　[试听女工程师](https://raw.githubusercontent.com/AIwork4me/VoiceDesignStudio/f247c0cc3f9db9e6f509cc90efc765a6a6f98b70/voice-gallery/engineer-conversation/sample.mp3)　·　[制作指南](shorts/guide.md)　·　[参与改进](#参与改进)
+[English](README.en.md)　·　[下载 ZIP](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/main.zip)　·　[试听女工程师](https://raw.githubusercontent.com/AIwork4me/VoiceDesignStudio/f247c0cc3f9db9e6f509cc90efc765a6a6f98b70/voice-gallery/engineer-conversation/sample.mp3)　·　[制作指南](shorts/guide.md)　·　[参与改进](#参与改进)　·　[MIT 许可证](LICENSE)
 
 ![ROCm Visual Lab。左侧是 AI 配音提速的封面，右侧轮播拿铁配方、HIP Graph 回放和计时对比。](docs/images/rocm-visual-lab.webp)
 
@@ -10,7 +10,7 @@
 
 **AI 配音无损提速 2.95 倍，怎么做到的？** 同一段配音，原来要等近 30 秒，现在 10 秒内就能生成。用一杯拿铁讲清 HIP Graph，再看为什么超长稿会让「无损」打个问号。
 
-1. [下载这个版本](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/feat/hip-graph-voice-timeline.zip)，完整解压，双击 `docs/demo.html`。用 Chrome 就能看，无需 Python、模型或 AMD 显卡。
+1. [下载这个版本](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/main.zip)，完整解压，双击 `docs/demo.html`。用 Chrome 就能看，无需 Python、模型或 AMD 显卡。
 2. 点第六镜 **「到底省了什么？」**。看上排的 CPU 提交怎样合成一次，再看下排的 GPU 计算保留了哪些步骤。
 3. 切到 **「发布文案」**，对照封面上的数字、正文里的测试条件和结尾的代码地址。
 
@@ -34,7 +34,7 @@
 
 推荐 Windows 11 x64、适配的 AMD 显卡驱动、Chrome、[uv](https://docs.astral.sh/uv/getting-started/installation/) 和带 libx264 的 [FFmpeg / FFprobe](https://ffmpeg.org/download.html)。项目使用 Python 3.12 和 Windows ROCm 环境。
 
-1. 解压 [Visual Lab](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/feat/hip-graph-voice-timeline.zip) 和 [VoiceDesignStudio](https://github.com/AIwork4me/VoiceDesignStudio/archive/f247c0cc3f9db9e6f509cc90efc765a6a6f98b70.zip)，把包含启动脚本的两个目录按下图命名。把 `ffmpeg.exe`、`ffprobe.exe` 放到 `.tools`，已加入 PATH 可跳过。
+1. 解压 [Visual Lab](https://github.com/AIwork4me/ROCm-Visual-Lab/archive/refs/heads/main.zip) 和 [VoiceDesignStudio](https://github.com/AIwork4me/VoiceDesignStudio/archive/f247c0cc3f9db9e6f509cc90efc765a6a6f98b70.zip)，把包含启动脚本的两个目录按下图命名。把 `ffmpeg.exe`、`ffprobe.exe` 放到 `.tools`，已加入 PATH 可跳过。
 2. 在 `VoiceDesignStudio` 目录打开 PowerShell。Radeon 860M 运行 `.\setup.bat gfx1152`，8060S 运行 `.\setup.bat`。其他型号先查 [Studio 的运行环境说明](https://github.com/AIwork4me/VoiceDesignStudio/blob/f247c0cc3f9db9e6f509cc90efc765a6a6f98b70/docs/amd-runtime.md)。
 3. 在 Studio 的「我的声音」选「像同事聊天」，用这条样音新建试读，按提示下载 **Base**。默认路径使用这条合成样音和转写。自定义 VoiceDesign 描述有独立的模型配置，见[制作指南](shorts/guide.md)。
 4. 在 `ROCm-Visual-Lab` 下运行上面的检查和启动命令。`--check` 检查工具和文件，录音时才验证 GPU 推理。
@@ -116,3 +116,7 @@ AI配音 | 无损提速 | 2.95x | 你知道 | 怎么做吗？ | RX 7900 XTX · V
 - **反馈体验**　在 [Issues](https://github.com/AIwork4me/ROCm-Visual-Lab/issues) 写下分镜、时间点和预期效果。安装问题请附显卡型号、系统和检查结果，删去私人路径。
 
 [声音设计研究](docs/research/f01/README.md) · [伙伴声音投稿](voice-submissions/README.md) · [产品范围](PRD.md) · [版本与验证记录](https://github.com/AIwork4me/ROCm-Visual-Lab/pull/12)
+
+## 许可证
+
+ROCm Visual Lab 采用 [MIT 许可证](LICENSE)。外部模型、依赖和第三方素材遵循各自的许可条款。
