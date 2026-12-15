@@ -37,6 +37,7 @@
               <strong>分镜稿</strong>
               <select id="samples" aria-label="载入示例分镜">
                 <option value="">载入示例…</option>
+                <option value="visual-lab">这条视频怎么做的？</option>
                 <option value="hip-graph">AI 配音 · HIP Graph</option>
                 <option value="template">张量 · 共享存储</option>
                 <option value="EP02">显存 · 精度取舍</option>
@@ -119,7 +120,7 @@
             </div>
             <div id="list"></div>
             <div class="row">
-              <b id="where"></b>
+              <button id="where" title="在分镜稿里定位这一行"></button>
               <div class="spacer"></div>
               <button id="loop">循环本镜</button
               ><button id="repair">只重录本镜</button>
@@ -128,7 +129,7 @@
             <small id="detail"></small>
             <div class="row">
               <select id="cue" aria-label="选择字幕或事件"></select
-              ><button id="jump">听前后</button>
+              ><button id="jump" title="从选中位置前 1.2 秒听到后 1.6 秒，自动暂停">听前后</button>
             </div>
             <div class="row">
               <button id="left">提前 0.1 秒</button
@@ -176,6 +177,10 @@
           <div class="row">
             <b id="screenLabel">9:16　实时预览</b>
             <div class="spacer"></div>
+            <div id="ratios" hidden>
+              <button id="vertical" aria-pressed="true">9:16</button>
+              <button id="compact" aria-pressed="false">3:4</button>
+            </div>
             <button id="opening" hidden>▶ 看前 5 秒</button>
             <label id="safety"><input id="safe" type="checkbox" /> 安全区</label>
           </div>
@@ -184,6 +189,11 @@
             <img id="draftCover" alt="9:16 封面预览" hidden />
             <div id="guide" hidden></div>
             <span id="empty">先生成旁白，再看动画</span>
+          </div>
+          <div id="draftSummary" hidden>
+            <small id="draftCount"></small>
+            <b id="draftHeadline"></b>
+            <small id="draftAdvice" role="status"></small>
           </div>
           <audio id="sound" preload="auto"></audio>
           <div class="row control" id="transport">
@@ -216,6 +226,7 @@
     </main>
     <script src="/ui/art.js"></script>
     <script src="/ui/graph.js"></script>
+    <script src="/ui/tour.js"></script>
     <script src="/ui/draw.js"></script>
     <script src="/ui/release.js"></script>
     <script src="/ui/app.js"></script>

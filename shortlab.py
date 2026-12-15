@@ -89,6 +89,8 @@ def assets(name: str):
         "art.js",
         "draw.js",
         "graph.js",
+        "tour.js",
+        "visual-lab.md",
         "hip-graph.md",
         "guide.md",
         "template.md",
@@ -99,7 +101,11 @@ def assets(name: str):
         return PlainTextResponse((UI / name).read_text("utf-8-sig"))
     return FileResponse(
         UI
-        / ("examples" if name in ("EP02.md", "template.md", "hip-graph.md") else "")
+        / (
+            "examples"
+            if name in ("EP02.md", "template.md", "hip-graph.md", "visual-lab.md")
+            else ""
+        )
         / name
     )
 

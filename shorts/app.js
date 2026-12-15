@@ -9,14 +9,37 @@ let version = null,
   edits = {},
   undo = [],
   shown = -1;
+let listenUntil = null;
 function notify(msg, bad = false) {
   $("notice").hidden = !msg;
   $("notice").textContent = msg;
   $("notice").className = bad ? "bad" : "";
+  const line = bad && /(?:第 |episode\.md:)(\d+)/.exec(msg);
+  if (line) {
+    const go = document.createElement("button");
+    go.textContent = "定位第 " + line[1] + " 行";
+    go.onclick = () => focusLine(+line[1]);
+    $("notice").append(" ", go);
+  }
 }
 const fail = (e) => notify(String(e.message || e), true);
 window.onunhandledrejection = (e) => fail(e.reason);
 let rawText = {};
+function focusLine(n) {
+  tab("edit");
+  const el = $("script"), lines = el.value.split("\n");
+  const start = lines.slice(0,n-1).reduce((k,s) => k+s.length+1,0);
+  el.focus();
+  el.setSelectionRange(start, start + (lines[n-1]?.length || 0));
+  const mirror = el.cloneNode(false);
+  mirror.removeAttribute("id");
+  mirror.className = "measureLines";
+  mirror.style.width = el.clientWidth+"px";
+  mirror.value = lines.slice(0,n).join("\n");
+  document.body.append(mirror);
+  el.scrollTop = Math.max(0, mirror.scrollHeight - el.clientHeight / 2);
+  mirror.remove();
+}
 function displayVoice() {
   const fixed = $("profile").value === "engineer-v1";
   $("fixed").hidden = !fixed;
@@ -73,7 +96,7 @@ function tab(name) {
     $(k).setAttribute("aria-pressed", k === name);
     $(k + "box").hidden = k !== name;
   }
-  if (stopAfterIntro !== null) audio.pause();
+  if (name === "edit" || stopAfterIntro !== null) audio.pause();
   stopIntro();
   if (name === "release") {
     audio.pause();
@@ -100,6 +123,7 @@ function disable() {
     "undo",
     "reset",
     "cue",
+    "where",
   ])
     $(id).disabled = locked;
   for (let id of [
@@ -207,6 +231,12 @@ function show(force = false) {
 function tick() {
   if (!M || audio.paused) return;
   const beat = M.beats[ix];
+  if (listenUntil !== null && audio.currentTime >= listenUntil) {
+    const end = listenUntil;
+    audio.pause();
+    seek(end);
+    return;
+  }
   if (repeat && audio.currentTime >= beat.end / 48000)
     audio.currentTime = beat.start / 48000;
   show();
@@ -220,24 +250,32 @@ audio.onplay = () => {
   tick();
 };
 audio.onpause = () => {
+  listenUntil = null;
   $("play").textContent = "▶ 播放";
   show();
 };
 audio.onseeked = () => show(true);
+function startPlayback(player) {
+  player.play().catch(error => {
+    // Switching tabs or jumping to the source may pause a pending play request.
+    if (error.name !== "AbortError") fail(error);
+  });
+}
 function seek(s, play = false) {
   if (!M || dirty()) return;
+  listenUntil = null;
   audio.currentTime = Math.max(0, Math.min(M.dur - 0.01, s));
   show(true);
-  if (play) audio.play();
+  if (play) startPlayback(audio);
 }
 function toggle() {
   if (!M || busy || dirty()) return;
   if ($("movie") && !$("movie").hidden) {
     const v = $("movie");
-    if (v.paused) v.play(); else v.pause();
+    if (v.paused) startPlayback(v); else v.pause();
     return;
   }
-  if (audio.paused) audio.play();
+  if (audio.paused) startPlayback(audio);
   else audio.pause();
 }
 $("art").onclick = $("play").onclick = toggle;
@@ -263,7 +301,7 @@ function step(i) {
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 document.onkeydown = (e) => {
-  if (/INPUT|TEXTAREA|SELECT|BUTTON|VIDEO/.test(e.target.tagName) || busy) return;
+  if (/INPUT|TEXTAREA|SELECT|BUTTON|VIDEO/.test(e.target.tagName) || busy || !$("draftCover").hidden) return;
   if ($("movie") && !$("movie").hidden && e.code !== "Space") return;
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
     e.preventDefault();
@@ -281,7 +319,6 @@ function select(n, start) {
     el.setAttribute("aria-pressed", i === ix),
   );
   $("spoken").textContent = b.text.replaceAll("\n", "");
-  $("where").textContent = b.id + " · 稿件第 " + b.line + " 行";
   $("cue").replaceChildren(
     ...M.subs
       .filter((s) => s.beat === b.id)
@@ -307,6 +344,9 @@ function select(n, start) {
 $("cue").onchange = () => {
   const e = current(),
     fmt = (n) => (n / 48000).toFixed(2) + " s";
+  const line = e.line || M.beats[ix].line;
+  $("where").textContent = M.beats[ix].id + " · 读原稿第 " + line + " 行";
+  $("where").onclick = () => focusLine(line);
   $("detail").textContent =
     (e.action
       ? "稿件第 " + e.line + " 行 · 估算词位 " + fmt(e.anchor)
@@ -327,7 +367,9 @@ $("loop").onclick = () => {
 };
 $("jump").onclick = () => {
   const pos = current().at / 48000;
-  seek(Math.max(pos - 0.65, M.beats[ix].start / 48000), true);
+  const beat = M.beats[ix];
+  seek(Math.max(pos - 1.2, beat.start / 48000), true);
+  listenUntil = Math.min(pos + 1.6, beat.end / 48000 - 1 / 30);
 };
 function update(value, log = true) {
   const e = current(),
@@ -347,6 +389,9 @@ function update(value, log = true) {
   if (e.at === at) return;
   if (log) undo.push([ix, e.id, edits[e.id] || 0]);
   e.at = at;
+  for (const {illustration: ref} of M.beats) {
+    if (ref?.cue === e.id) ref.marker = (at / 1600 - ref.from) / ref.peaks.length;
+  }
   if (j > 0) M.subs[j - 1].end = at;
   if (value) edits[e.id] = value;
   else delete edits[e.id];
@@ -373,6 +418,9 @@ function mount(item) {
   $("movie")?.pause();
   $("movie")?.remove();
   draft = null;
+  clearTimeout(draftTimer);
+  revision++;
+  listenUntil = null;
   version = item;
   window.history.replaceState(
     null,
@@ -380,6 +428,7 @@ function mount(item) {
     item.id ? "/?version=" + encodeURIComponent(item.id) : "/",
   );
   M = item.timeline || null;
+  draft = savedDraft();
   edits = { ...M?.offsets };
   undo = [];
   repeat = false;
@@ -504,6 +553,10 @@ $("release").onclick = async () => {
   if (!M || dirty()) await previewPost(true).catch(fail);
   else tab("release");
 };
+for (const id of ["compact", "vertical"]) $(id).onclick = () => {
+  compactCover = id === "compact";
+  screenMode();
+};
 $("record").onclick = () => run("preview");
 $("revise").onclick = revise;
 $("editCover").onclick = editCover;
@@ -537,11 +590,20 @@ for (let [btn, key] of [
       ignoreBOM: true,
     }).decode(await f.arrayBuffer());
     $(btn).value = "";
+    if (key === "script") {
+      draft = null;
+      $("draftAdvice").textContent = "";
+    }
     $(key).oninput();
   };
   $(key).oninput = () => {
     audio.pause();
-    draft = null;
+    if (key === "script") {
+      $("title").textContent = $("script").value.split("\n",1)[0].replace(/^\uFEFF?#\s+EP\d+[：:]\s*/, "") || "开始一条新短片";
+      $("episode").textContent = "ROCm　/　编辑中";
+      notify("");
+    }
+    queueDraft();
     if (M && !dirty()) show(true);
     disable();
     paintTracks(0);
@@ -577,23 +639,14 @@ $("check").onclick = async () => {
     fail(error);
     return;
   }
-  $("checklist").textContent =
-    "结构通过 · " +
-    r.beats.length +
-    " 镜 · 未启动合成\n" +
-    r.beats
-      .map(
-        (b) =>
-          b.id +
-          "　" +
-          b.art[0] +
-          "　" +
-          b.title +
-          (b.hits.length
-            ? "　朗读 " + b.hits.map((h) => h[1] + " → " + h[2]).join("、")
-            : ""),
-      )
-      .join("\n");
+  $("checklist").textContent = "结构通过 · " + r.beats.length + " 镜 · 点击跳到原稿";
+  for (const b of r.beats) {
+    const row = document.createElement("button");
+    row.textContent = b.id + "　" + b.art[0] + "　" + b.title +
+      (b.hits.length ? "　朗读 " + b.hits.map(h => h[1] + " → " + h[2]).join("、") : "");
+    row.onclick = () => focusLine(b.line);
+    $("checklist").append(row);
+  }
 };
 async function follow(mode) {
   let s;
@@ -609,12 +662,30 @@ async function follow(mode) {
   } while (s.busy);
   if (s.error) throw Error(s.error);
   if (s.id) {
+    const focus = (mode === "timing" || mode === "repair") && M
+      ? {beat: M.beats[ix].id, cue: $("cue").value} : null;
     await refresh(s.id);
+    if (focus && M) {
+      const n = M.beats.findIndex(b => b.id === focus.beat);
+      if (n >= 0) {
+        select(n, false);
+        if ([...$("cue").options].some(option => option.value === focus.cue)) {
+          $("cue").value = focus.cue;
+          $("cue").onchange();
+        }
+        seek(Math.max(current().at / 48000 - 1.2, M.beats[n].start / 48000));
+        $("list").children[n].scrollIntoView({block:"nearest"});
+      }
+    }
     if (mode === "export") {
       tab("release");
       notify(version.qa.reusedVideo ? "原片校验通过，已沿用视频并更新素材包。" : "成片已导出，请回看开场。");
     }
     else if (M) {
+      if (focus) {
+        notify("新版已保存，已回到刚才的分镜。点「听前后」复查。");
+        return;
+      }
       const n = M.takes.filter((t) => !t.reused).length;
       notify(
         (n ? "新录 " + n + " 段" : "沿用已有录音") +

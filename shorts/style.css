@@ -341,6 +341,14 @@ button[aria-pressed="true"],
   display: block;
   margin-top: 8px;
 }
+#draftSummary { display: grid; gap: 6px; text-align: center; overflow-wrap: anywhere; }
+#draftAdvice { color: #ffda46; }
+#draftAdvice:empty { display: none; }
+#ratios { display: flex; gap: 3px; background: #0d2233; padding: 3px; border-radius: 10px; }
+#ratios button { border: none; background: transparent; }
+#ratios button[aria-pressed=true] { background: var(--mint); color: var(--ink); }
+.stage.feedAspect { aspect-ratio: 3/4; }
+#empty { text-align: center; padding: 18px; color: #ffda46; line-height: 1.75; }
 #phase {
   font-size: 12px;
 }
@@ -420,6 +428,20 @@ button[aria-pressed="true"],
   text-align: center;
   text-decoration: none;
 }
+#checklist button {
+  display: block;
+  width: 100%;
+  font-weight: 500;
+  text-align: left;
+  margin-top: 4px;
+}
+.measureLines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
 #checklist {
   white-space: pre-line;
   color: var(--teal);
@@ -478,6 +500,16 @@ button[aria-pressed="true"],
     14px Consolas,
     "Microsoft YaHei";
 }
-#detail {
+#detail, #where {
   color: var(--teal);
+}
+@media (max-width: 540px) {
+  #editbox > .row:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  #editbox > .row:first-child .spacer { display: none; }
+  #samples { max-width: 100%; }
+  #editbox > .row > small { flex-basis: 100%; }
 }

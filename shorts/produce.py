@@ -174,6 +174,41 @@ def master(x, path):
     )
 
 
+def illustrate(board, wave):
+    """Freeze cross-shot inputs so the export cache follows the worked example."""
+    first = board["beats"][0]
+    boxes = next(
+        (
+            b
+            for b in board["beats"]
+            if b["art"][0] == "格子"
+            and any(e["action"] == "reveal" for e in b["events"])
+        ),
+        None,
+    )
+    for b in board["beats"]:
+        kind = b["art"][0]
+        if kind in ("声轨", "微调") and boxes:
+            cue = next((e for e in boxes["events"] if e["action"] == "reveal"), None)
+            start, end = boxes["start"] // FRAME, boxes["end"] // FRAME
+            if cue and start < end:
+                b["illustration"] = {
+                    "cue": cue["id"],
+                    "from": start,
+                    "peaks": wave[start:end],
+                    "marker": (cue["at"] / FRAME - start) / (end - start),
+                }
+        if kind in ("双封面", "发帖"):
+            b["illustration"] = {"poster": first.get("poster")}
+            if kind == "双封面":
+                b["illustration"]["opening"] = first["art"]
+            if kind == "发帖":
+                post = board["post"]
+                b["illustration"]["headline"] = post["title"]
+                link = re.search(r"https://github\.com/([\w.-]+/[\w.-]+)", post["body"])
+                b["illustration"]["repo"] = link[1] if link else ""
+
+
 def stamp(n):
     ms = round(n / 48)
     return (
@@ -294,6 +329,7 @@ def build(
         (folder / name).write_bytes(content.encode())
     wav = folder / "master.wav"
     wave = master(x, wav)
+    illustrate(b, wave)
     b.update(
         wave=wave,
         voice=current,

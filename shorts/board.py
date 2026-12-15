@@ -13,6 +13,9 @@ from .post import compose, split_post
 from .speech import dictionary, spoken
 
 SHAPES = {
+    **dict.fromkeys(
+        ["开箱", "导入", "标记", "声轨", "微调", "双封面", "发帖", "打包", "仓库"], 2
+    ),
     "计时": 2,
     "派发": 2,
     "咖啡": 3,
@@ -119,16 +122,16 @@ def outline(md):
                 raise ValueError(f"第 {b['line']} 行分镜的封面为空，请填写六项短文案")
             n, cover = f["封面"][0]
             fields = [part.strip() for part in cover.split("|")]
-            if (
-                b is not beats[0]
-                or len(f["封面"]) != 1
-                or len(fields) != 6
-                or not all(fields)
-                or any(
-                    width(s) > limit for s, limit in zip(fields, [5, 6, 6, 5, 7, 23])
-                )
-            ):
-                raise ValueError(f"第 {n} 行封面仅限首镜，请用竖线分隔六项短文案")
+            if b is not beats[0] or len(f["封面"]) != 1:
+                raise ValueError(f"第 {n} 行封面只能在首镜填写一行")
+            if len(fields) != 6 or not all(fields):
+                raise ValueError(f"第 {n} 行封面请用竖线 | 分隔六项，每项都要填写")
+            names = ["主题", "收益", "结果", "气泡上行", "气泡下行", "来源"]
+            for name, text, limit in zip(names, fields, [5, 6, 6, 5, 7, 23]):
+                if width(text) > limit:
+                    raise ValueError(
+                        f"第 {n} 行封面「{name}」过长，请缩到 {limit} 个汉字宽以内"
+                    )
             b["poster"] = fields
         b["art"] = art
         lines = b["text"].splitlines()
@@ -149,6 +152,16 @@ def outline(md):
             ):
                 raise ValueError(f"第 {e['line']} 行请使用不重复的 reveal 或 result")
             seen.add(act)
+    for b in beats:
+        if b["art"][0] in ("双封面", "发帖") and not beats[0].get("poster"):
+            raise ValueError(f"第 {b['line']} 行演示需要先填写首镜封面")
+        if b["art"][0] in ("微调", "声轨") and not any(
+            x["art"][0] == "格子" and any(e["action"] == "reveal" for e in x["events"])
+            for x in beats
+        ):
+            raise ValueError(
+                f"第 {b['line']} 行需用含 reveal 事件的格子分镜作为声轨示例"
+            )
     board = {"ep": title[1], "title": title[2].strip(), "beats": beats}
     board["post"] = compose(board, footer)
     return board

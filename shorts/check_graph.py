@@ -1,4 +1,4 @@
-"""Check one exported HIP Graph version against the live browser and the actual AAC."""
+"""Check one exported HIP Graph or Visual Lab short in Chrome and decode its AAC."""
 
 import json
 import subprocess
@@ -95,7 +95,12 @@ def check(key):
         assert all(ok for _, ok in differences), differences
         p.click("#edit")
         p.click("#check")
-        p.wait_for_selector("#checklist:not(:empty)")
+        p.wait_for_selector("#checklist button")
+        assert p.locator("#checklist button").count() == len(timeline["beats"])
+        p.locator("#checklist button").nth(2).click()
+        assert timeline["beats"][2]["title"] in p.evaluate(
+            "window.getSelection().toString()"
+        )
         p.click("#inspect")
         p.locator(".shot").nth(5).click()
         p.click("#loop")
@@ -104,7 +109,16 @@ def check(key):
         p.select_option("#cue", "S06.B01.E01")
         p.click("#jump")
         p.wait_for_timeout(600)
-        assert p.evaluate("!audio.paused && audio.currentTime > 53")
+        assert p.evaluate(
+            "!audio.paused && Math.abs(audio.currentTime-current().at/48000)<1.2"
+        )
+        for _ in range(60):
+            if p.evaluate("audio.paused"):
+                break
+            p.wait_for_timeout(100)
+        assert p.evaluate(
+            "audio.paused && Math.abs(audio.currentTime-current().at/48000-1.6)<0.1"
+        )
         p.click("#next")
         frame = p.evaluate("shown")
         p.click("#prev")
@@ -113,7 +127,13 @@ def check(key):
         assert p.inner_text("#shift") == "100 ms"
         p.click("#undo")
         assert p.inner_text("#shift") == "0 ms"
-        p.screenshot(path=folder / "inspector.png", full_page=True)
+        screenshot = folder / "inspector.png"
+        if screenshot.exists():
+            # Regressions against a previous delivery preserve its archived UI.
+            screenshot = ROOT / "output" / f"inspector-{key}.png"
+        p.screenshot(path=screenshot, full_page=True)
+        p.click("#where")
+        assert "E01" in p.evaluate("window.getSelection().toString()")
         p.click("#release")
         assert p.locator("#output a[href$='.png']").count() == 2
         p.eval_on_selector("video", "v => {v.muted=true;return v.play()}")
@@ -154,9 +174,30 @@ def check(key):
                 p.set_viewport_size({"width": width, "height": 900})
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
             p.click("#editCover")
-            assert p.evaluate("window.getSelection().toString().includes('2.95x')")
+            result = timeline["beats"][0]["poster"][2]
+            assert result in p.evaluate("window.getSelection().toString()")
+            if timeline["ep"] == "05":
+                script = p.input_value("#script")
+                p.fill("#script", script.replace("1份稿", "这里确实写太长了"))
+                p.locator("#draftAdvice").filter(has_text="结果」过长").wait_for()
+                assert p.is_visible("#draftCover")
+                p.click("#check")
+                p.click("#notice button")
+                assert "写太长" in p.evaluate("window.getSelection().toString()")
+                p.fill("#script", script.replace("1份稿", "一份稿"))
+                p.locator("#draftHeadline").filter(has_text="一份稿").wait_for()
+                p.fill("#script", script)
+                assert p.inner_text("#draftHeadline") == post["title"]
             p.select_option("#samples", "template")
             p.wait_for_selector("#draftCover:visible")
+            assert "12 B" in p.inner_text("#draftHeadline")
+            assert p.inner_text("#title") == p.evaluate("draft.title")
+            for button, height in [("#compact", 1440), ("#vertical", 1920)]:
+                p.click(button)
+                p.wait_for_function(
+                    "h=>document.getElementById('draftCover').naturalHeight===h",
+                    arg=height,
+                )
             p.click("#release")
             p.wait_for_selector("#record:visible")
             assert "12 B" in p.inner_text("#headline")

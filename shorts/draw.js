@@ -21,6 +21,7 @@ function drawShot(b, i, sample, cover) {
   const g = ez(show),
     u = ez(finish);
   if (graphShot(b, dt, cover, show, finish)) return seen;
+  if (tourShot(b, dt, show, finish)) return seen;
   title(b.scene.title, b.title, i % 2 ? T : Y);
   if (type === "提问") {
     group(o, 732 + sin(t * 2) * 6, 1, -0.036, () => {
@@ -83,13 +84,16 @@ function drawShot(b, i, sample, cover) {
     let w = Math.min(162, 728 / Math.max(n, prev)),
       count = Math.max(n, prev);
     let move = prev ? ez(cl(dt / 0.9)) : ez(cl(dt / 0.55));
+    const countCue = n === 4 && M.subs.find(s => s.beat === b.id && s.text === "一、二、三、四");
     group(o, 633, 1, -0.04, () => tag(0, 0, a, 390, n > 2 ? "#89bbff" : T, 66));
     for (let j = 0; j < count; j++) {
       let end = o + (j - (n - 1) / 2) * w;
       let x = prev ? mix(o + (j - (prev - 1) / 2) * w, end, move) : end;
-      group(x, 864, j >= n ? 1 - move : move * 0.15 + 0.85, 0, () => {
+      const countAt = countCue ? (sample - countCue.at) * 4 / (countCue.end - countCue.at) - j : -1;
+      const lift = countAt > 0 && countAt < 1 ? sin(pi*countAt) : 0;
+      group(x, 864 - 33 * lift, j >= n ? 1 - move : move * 0.15 + 0.85, 0, () => {
         const size = w - 12;
-        card(-size / 2, -85, size, 170, 19, n > 2 ? "#89bbff" : T, 6);
+        card(-size / 2, -85, size, 170, 19, lift ? Y : n > 2 ? "#89bbff" : T, 6);
         for (let m = 0; m < 8; m++) {
           let s = (size - 16) / 4;
           box(
@@ -240,16 +244,21 @@ function renderAt(frame, cover = false) {
   if (hook && (cover || t < cut)) {
     // Ease into the first chart over the last half-second, before its first cue.
     const phase = cover ? 0 : cl(1 - (cut - t) / Math.min(0.5, cut));
-    const timer = b.art[0] === "计时";
-    fade(timer ? 1 : 1 - inout(phase), () => graphCover(b.poster, phase));
     seen = b.events.filter(e => e.action === "boundary" && e.at <= sample).map(e => e.id);
-    if (timer) {
-      // Only the labels change. The card and the robot never leave the frame.
-      graphShot(b, t, false, 0, 0, phase);
+    if (b.art[0] === "开箱") {
+      graphCover(b.poster, phase, true);
+      unpack(b, t, 0, 0, phase);
     } else {
-      fade(inout((phase - 0.58) / 0.42), () => {
-        seen = drawShot(b, i, sample, false);
-      });
+      const timer = b.art[0] === "计时";
+      fade(timer ? 1 : 1 - inout(phase), () => graphCover(b.poster, phase));
+      if (timer) {
+        // Only the labels change. The card and the robot never leave the frame.
+        graphShot(b, t, false, 0, 0, phase);
+      } else {
+        fade(inout((phase - 0.58) / 0.42), () => {
+          seen = drawShot(b, i, sample, false);
+        });
+      }
     }
   } else group(o, 916, 0.94 + 0.06 * alpha, 0, () =>
     group(-o, -916, 1, 0, () => {

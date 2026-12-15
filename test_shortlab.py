@@ -10,7 +10,7 @@ import numpy as np
 from shorts.board import align, outline, read
 from shorts.export import frame_key, same_movie
 from shorts.post import plain
-from shorts.produce import stamp
+from shorts.produce import illustrate, stamp
 from shorts.speech import dictionary, spoken
 from voice import save, sha
 
@@ -60,6 +60,53 @@ class ShortTest(unittest.TestCase):
             [i for i in range(9) if frame_key(board, i, preview) != before[i]],
             [0, 7],
         )
+
+    def test_self_tour(self):
+        md = (EXAMPLES / "visual-lab.md").read_text("utf8")
+        board = read(md, TERMS)
+        beats = board["beats"]
+        self.assertEqual(len(beats), 10)
+        self.assertEqual(sum(len(b["events"]) for b in beats), 20)
+        self.assertEqual(board["post"]["title"], "1份稿，搞定有声视频、封面和文案")
+        self.assertIn(
+            "https://github.com/AIwork4me/ROCm-Visual-Lab", board["post"]["body"]
+        )
+        self.assertTrue(
+            outline(md.replace("1份稿", "一份稿"))["post"]["title"].startswith("一份稿")
+        )
+        with self.assertRaisesRegex(ValueError, "第 12 行封面「结果」过长"):
+            outline(md.replace("1份稿", "这里确实写太长了"))
+        with self.assertRaisesRegex(ValueError, "第 .* 行.*格子"):
+            outline(md.replace("格子 | FP32 | 4 | 32 比特", "计时 | 4 | 1"))
+        with self.assertRaisesRegex(ValueError, "第 .* 行.*首镜封面"):
+            outline(
+                md.split("#### 封面")[0] + "#### 动画" + md.split("#### 动画", 1)[1]
+            )
+
+        board.update(dur=10, subs=[])
+        for i, b in enumerate(beats):
+            b.update(start=i * 48000, end=(i + 1) * 48000)
+        wave = list(range(300))
+        cue = beats[2]["events"][0]
+        cue["at"] = 120000
+        preview = {"chrome": "1", "renderer": ["a"]}
+
+        def keys():
+            illustrate(board, wave)
+            return [frame_key(board, i, preview) for i in range(10)]
+
+        before = keys()
+        self.assertEqual(beats[4]["illustration"]["peaks"], wave[60:90])
+        self.assertEqual(beats[5]["illustration"]["marker"], 0.5)
+        self.assertEqual(beats[6]["illustration"]["poster"], beats[0]["poster"])
+        self.assertEqual(beats[7]["illustration"]["repo"], "AIwork4me/ROCm-Visual-Lab")
+        cue["at"] += 4800
+        moved = keys()
+        self.assertEqual([i for i in range(10) if moved[i] != before[i]], [2, 4, 5])
+        self.assertAlmostEqual(beats[5]["illustration"]["marker"], 0.6)
+        board["post"]["title"] += "！"
+        renamed = keys()
+        self.assertEqual([i for i in range(10) if renamed[i] != moved[i]], [7])
 
     def test_publication_matches_script(self):
         md = (EXAMPLES / "hip-graph.md").read_text("utf8")

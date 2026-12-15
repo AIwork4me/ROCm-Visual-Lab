@@ -133,12 +133,11 @@ function timerValues(a, h, dt, first, show, u, phase) {
 
 // Keep the grid, masthead and subtitle fixed. The number occupies the same
 // panel that will show the timing comparison when the narration reaches it.
-function graphCover(copy, phase) {
+function graphCover(copy, phase, keepTitle = false, compact = cv.height === 1440) {
   const [topic, benefit, result, lead, question, source] = copy;
-  const exit = inout(phase / 0.38);
+  const exit = keepTitle ? 0 : inout(phase / 0.38);
   const numberExit = inout((phase - 0.18) / 0.4);
   const bubbleExit = inout((phase - 0.32) / 0.38);
-  const compact = cv.height === 1440;
   const dx = compact ? 30 : 0;
   group(dx, 0, 1, 0, () => {
     timerPanel();
