@@ -10,10 +10,11 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from shorts import conversation
 from shorts.export import export, proof
 from shorts.launch import KEY
 from shorts.produce import build, load, read
-from shorts.speech import OUT, ROOT, VOICE
+from shorts.speech import OUT, ROOT
 
 UI = ROOT / "shorts"
 OUT.mkdir(exist_ok=True, parents=True)
@@ -42,6 +43,7 @@ async def local(request, call_next):
 class Request(BaseModel):
     script: str
     voice: str
+    profile: str = "engineer-v1"
     dictionary: str
     previous: str = ""
     mode: str = "preview"
@@ -59,12 +61,15 @@ def folder(key):
 
 
 def info(d):
+    timeline = load(d / "timeline.json")
     return {
         "id": d.name,
         "script": (d / "episode.md").read_bytes().decode(),
+        "profile": timeline.get("profile", "description"),
         "voice": (d / "description.txt").read_bytes().decode(),
         "dictionary": (d / "dictionary.json").read_bytes().decode(),
-        "timeline": load(d / "timeline.json"),
+        "timeline": timeline,
+        "verticalCover": (d / "cover-9x16.png").is_file(),
         "qa": load(d / "qa.json"),
     }
 
@@ -81,6 +86,8 @@ def assets(name: str):
         "style.css",
         "art.js",
         "draw.js",
+        "graph.js",
+        "hip-graph.md",
         "guide.md",
         "template.md",
         "EP02.md",
@@ -89,7 +96,9 @@ def assets(name: str):
     if name == "guide.md":
         return PlainTextResponse((UI / name).read_text("utf-8-sig"))
     return FileResponse(
-        UI / ("examples" if name in ("EP02.md", "template.md") else "") / name
+        UI
+        / ("examples" if name in ("EP02.md", "template.md", "hip-graph.md") else "")
+        / name
     )
 
 
@@ -100,12 +109,14 @@ def media(key: str, name: str):
         name
         not in (
             "cover.png",
+            "cover-9x16.png",
             "master.wav",
             "video.mp4",
             "captions.srt",
             "kit.zip",
             "episode.md",
             "qa.json",
+            "timeline.json",
         )
         or not (d / name).is_file()
     ):
@@ -134,9 +145,12 @@ def state():
     return {
         "history": [],
         "current": {
-            "script": (UI / "examples/EP02.md").read_text("utf-8-sig"),
-            "voice": VOICE.read_bytes().decode(),
-            "dictionary": raw.read_bytes().decode() if raw.is_file() else "",
+            "script": (UI / "examples/hip-graph.md").read_text("utf-8-sig"),
+            "voice": conversation.NAME,
+            "profile": "engineer-v1",
+            "dictionary": raw.read_bytes().decode()
+            if raw.is_file()
+            else conversation.default_dictionary(),
             "id": "",
         },
     }
@@ -155,6 +169,10 @@ def poll():
 @app.post("/check")
 def validate(q: Request):
     try:
+        if q.profile not in ("engineer-v1", "description") or (
+            q.profile == "engineer-v1" and q.voice != conversation.NAME
+        ):
+            raise ValueError("请重新选择定版声音")
         if not q.voice.strip():
             raise ValueError("请先设置声音描述")
         if not q.dictionary.strip():
@@ -186,6 +204,7 @@ def run(q: Request):
                 ("dictionary.json", q.dictionary),
             )
         )
+        or load(prev / "timeline.json").get("profile", "description") != q.profile
         or load(prev / "timeline.json")["offsets"] != q.offsets
     ):
         raise HTTPException(422, "内容或对齐有变动，请先保存新版预览")
@@ -207,6 +226,7 @@ def run(q: Request):
                     q.beat,
                     q.offsets if q.mode == "timing" else None,
                     progress,
+                    profile=q.profile,
                 )
                 progress("检查事件与随机帧，生成封面")
                 proof(d)

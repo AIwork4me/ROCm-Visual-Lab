@@ -17,13 +17,14 @@ from voice import digest, load, save, sha
 from .produce import loudness
 
 HERE = Path(__file__).parent
+RENDERER = ("art.js", "graph.js", "draw.js")
 
 
 def page(pw, timeline):
     b = pw.chromium.launch(channel="chrome", args=["--disable-gpu"])
     p = b.new_page()
     p.set_content("<canvas id=art width=1080 height=1920></canvas>")
-    for name in ["art.js", "draw.js"]:
+    for name in RENDERER:
         p.add_script_tag(path=HERE / name)
     p.evaluate("m=>{M=m}", timeline)
     return b, p
@@ -68,6 +69,9 @@ def proof(folder):
                     f and e["id"] in state[f - 1][0]["seen"]
                 ):
                     raise ValueError("未观察到事件 " + e["id"])
+        if tl["beats"][0].get("poster"):
+            _, vertical = image(p, 0, True)
+            (folder / "cover-9x16.png").write_bytes(vertical)
         p.evaluate("cv.height=1440")
         _, png = image(p, 20, True)
         (folder / "cover.png").write_bytes(png)
@@ -76,7 +80,7 @@ def proof(folder):
             {
                 "chrome": b.version,
                 "timeline": sha(folder / "timeline.json"),
-                "renderer": [sha(HERE / x) for x in ("art.js", "draw.js")],
+                "renderer": [sha(HERE / x) for x in RENDERER],
                 "frames": {k: v[0] for k, v in state.items()},
             },
         )
@@ -138,6 +142,8 @@ def frame_key(tl, i, proof):
             tl["dur"],
             i,
             prev,
+            b.get("pair"),
+            b.get("poster"),
             {k: b[k] for k in ("start", "end", "scene", "title", "art", "events")},
             captions,
         ]
@@ -183,9 +189,7 @@ def export(folder, progress=print):
         raise ValueError("时间轴已发生变化，请重新预览")
     if sha(folder / "master.wav") != tl["audio"]:
         raise ValueError("声音校验失败")
-    if load(folder / "preview.json")["renderer"] != [
-        sha(HERE / x) for x in ("art.js", "draw.js")
-    ]:
+    if load(folder / "preview.json")["renderer"] != [sha(HERE / x) for x in RENDERER]:
         raise ValueError("画面引擎已升级，请先重新生成预览")
     if (folder / "qa.json").exists() and sha(folder / "video.mp4") == load(
         folder / "qa.json"
@@ -256,9 +260,11 @@ def export(folder, progress=print):
             for k in (
                 "video.mp4",
                 "cover.png",
+                *(["cover-9x16.png"] if (folder / "cover-9x16.png").is_file() else []),
                 "captions.srt",
                 "master.wav",
                 "episode.md",
+                "timeline.json",
             ):
                 z.write(folder / k, k)
         (tmp / "kit.zip").replace(folder / "kit.zip")

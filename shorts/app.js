@@ -17,19 +17,32 @@ function notify(msg, bad = false) {
 const fail = (e) => notify(String(e.message || e), true);
 window.onunhandledrejection = (e) => fail(e.reason);
 let rawText = {};
+function displayVoice() {
+  const fixed = $("profile").value === "engineer-v1";
+  $("fixed").hidden = !fixed;
+  $("custom").hidden = fixed;
+  $("voiceName").textContent = $("profile").selectedOptions[0].text;
+}
+$("profile").onchange = () => {
+  displayVoice();
+  $("voice").oninput();
+};
 function value(k) {
+  if (k === "voice" && $("profile").value === "engineer-v1")
+    return $("profile").selectedOptions[0].text;
   const a = $(k).value;
   return rawText[k]?.replace(/\r\n?/g, "\n") === a ? rawText[k] : a;
 }
 const values = () => ({
   script: value("script"),
   voice: value("voice"),
+  profile: value("profile"),
   dictionary: value("dictionary"),
   previous: version?.id || "",
 });
 const dirty = () =>
   version &&
-  ["script", "voice", "dictionary"].some((k) => value(k) !== version[k]);
+  ["script", "voice", "dictionary", "profile"].some((k) => value(k) !== version[k]);
 const changed = () =>
   JSON.stringify(edits) !== JSON.stringify(M?.offsets || {});
 const media = (name) => "/media/" + version.id + "/" + name;
@@ -87,6 +100,7 @@ function disable() {
     "script",
     "voice",
     "dictionary",
+    "profile",
     "inVoice",
     "inDict",
     "history",
@@ -150,7 +164,7 @@ function paintTracks(sample) {
       b.end,
       28,
       sample >= b.start && sample < b.end ? "#ffda46" : "#d7e7ef",
-      b.id.slice(-3),
+      b.id.replace(".B", "·"),
     );
     b.events.forEach((e) => {
       band(e.anchor, e.anchor + 1, 76, "#653dab");
@@ -324,7 +338,7 @@ function update(value, log = true) {
   audio.pause();
   seek(at / 48000 + 0.06);
   disable();
-  notify("预览已更新，保存后可导出。");
+  notify(changed() ? "预览已更新，保存后可导出。" : "已恢复到保存的时间轴。");
 }
 $("left").onclick = () => update((edits[current().id] || 0) - 100);
 $("right").onclick = () => update((edits[current().id] || 0) + 100);
@@ -351,12 +365,13 @@ function mount(item) {
   repeat = false;
   shown = -1;
   $("loop").setAttribute("aria-pressed", false);
-  for (let k of ["script", "voice", "dictionary"]) {
-    $(k).value = rawText[k] = item[k];
+  for (let k of ["script", "voice", "dictionary", "profile"]) {
+    $(k).value = rawText[k] = (k === "voice" && item.profile === "engineer-v1") ? "" : item[k];
   }
+  displayVoice();
   $("checklist").textContent = "";
   $("title").textContent = M?.title || "开始一条新短片";
-  $("episode").textContent = M ? "ROCm　/　EP. " + M.ep : "ROCm　/　SHORTS";
+  $("episode").textContent = M ? "ROCm　/　EP. " + M.ep + "　/　" + $("voiceName").textContent : "ROCm　/　SHORTS";
   $("output").replaceChildren();
   if (!M) {
     audio.removeAttribute("src");
@@ -402,6 +417,7 @@ function mount(item) {
       item.qa.true_peak +
       " dBTP";
     video.src = media("video.mp4");
+    if (item.verticalCover) video.poster = media("cover-9x16.png");
     video.controls = true;
     video.preload = "metadata";
     video.onplay = () => audio.pause();
@@ -410,10 +426,12 @@ function mount(item) {
   for (const [file, label] of [
     ["video.mp4", "查看 MP4 ↗"],
     ["kit.zip", "下载素材包"],
-    ["cover.png", "封面"],
+    ["cover.png", "封面 · 3:4"],
+    ...(item.verticalCover ? [["cover-9x16.png", "封面 · 9:16"]] : []),
     ["captions.srt", "字幕"],
     ["master.wav", "混音 WAV"],
     ["episode.md", "分镜原稿"],
+    ["timeline.json", "声音时间轴"],
   ]) {
     if (!item.qa && /mp4|zip/.test(file)) continue;
     const a = document.createElement("a");
@@ -467,7 +485,7 @@ for (const k of ["edit", "inspect", "release"]) $(k).onclick = () => tab(k);
 $("new").onclick = async () => {
   if (!confirmLoss()) return;
   let script = await (await fetch("/ui/template.md")).text();
-  mount({ ...values(), script, id: "" });
+  mount({ ...values(), script, id: "", profile: "engineer-v1", voice: $("profile").options[0].text });
   notify("替换标题、旁白和画面内容。先检查分镜，然后生成预览。");
 };
 for (let [btn, key] of [

@@ -1,5 +1,13 @@
 # ROCm Visual Lab
 
+## AI配音，无损提速 2.95x，你知道怎么做吗？
+
+[本期分镜](shorts/examples/hip-graph.md) · [研究依据与制作记录](shorts/hip-graph.md) · [语音时间轴使用说明](shorts/guide.md)
+
+打开短片工作台，默认由 VoiceDesignStudio 的「女工程师 · 像同事聊天」读新稿。第一镜的封面文案同时驱动 3:4 封面、9:16 封面和开头动画。改封面可复用旁白。
+
+在 Windows + RX 7900 XTX 上，Qwen3-TTS VoiceDesign 两个场景相对官方 SDPA MATH 的配对加速比中位数取几何平均为 2.9536×。四个正式场景 60 对样本的语音编码和原生 PCM 逐位一致。超长稿有失配，不能推广到任意稿件和设备。
+
 **竖屏短片试用**　双击 [start.bat](start.bat)，打开 [本机工作台](http://127.0.0.1:8793/)。[制作指南](shorts/guide.md) · [EP02 分镜](shorts/examples/EP02.md) · [新一期示范稿](shorts/examples/template.md)
 
 ## RVL03R 历史切片

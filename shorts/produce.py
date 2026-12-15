@@ -14,6 +14,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 
 from voice import load, save, sha
 
+from . import conversation
 from .board import align, read, weight
 from .speech import OUT, REV, record
 
@@ -102,9 +103,9 @@ def assemble(board, offsets):
         sub["end"] = subs[i + 1]["at"] if i + 1 < len(subs) else len(x)
     if subs[0]["at"] > RATE:
         raise ValueError("首条字幕延迟过长")
-    # Tiny cue tones are tied to scene and event samples. Never stretch narration to match the visuals.
+    # Keep the conversational track free of synthetic cue tones.
     x = sosfilt(butter(2, 65, fs=RATE, btype="highpass", output="sos"), x)
-    for b in beats:
+    for b in beats if board.get("profile") != "engineer-v1" else ():
         for e in b["events"]:
             at = e["at"]
             w = x[at : at + 16800]
@@ -188,15 +189,27 @@ def build(
     beat=None,
     offsets=None,
     progress=print,
+    profile=None,
 ):
     start = time.perf_counter()
     b = read(md, raw)
+    if profile is None:
+        profile = "engineer-v1" if voice == conversation.NAME else "description"
+    fixed = profile == "engineer-v1"
+    if profile not in ("engineer-v1", "description"):
+        raise ValueError("声音配置无效")
+    if fixed and voice != conversation.NAME:
+        raise ValueError("请重新选择定版声音")
+    b["profile"] = profile
+    model = conversation.BASE if fixed else REV
     if not voice.strip():
         raise ValueError("请导入已确认声音描述")
     prev = load(previous / "timeline.json", {}) if previous else {}
     current = hashlib.sha256(voice.encode()).hexdigest()
     same = (
-        prev.get("model", REV) == REV
+        prev.get("profile", "description") == profile
+        and prev.get("model", REV) == model
+        and (not fixed or prev.get("reference") == conversation.REFERENCE)
         and prev.get("voice") == current
         and prev.get("ep") == b["ep"]
     )
@@ -238,15 +251,22 @@ def build(
     if mode == "timing" and changed:
         raise ValueError("原预览不可用")
     if changed:
-        groups = [rows] if len(changed) == len(rows) else [[row] for row in changed]
+        groups = (
+            [rows]
+            if not fixed and len(changed) == len(rows)
+            else [[row] for row in changed]
+        )
         requests = [
             (
                 "\n\n".join(row["spoken"] for row in group),
-                123 if mode == "preview" else secrets.randbits(30),
+                (97 if fixed else 123) if mode == "preview" else secrets.randbits(30),
             )
             for group in groups
         ]
-        used = record(requests, voice, progress)
+        if fixed:
+            used = conversation.record(requests, OUT / "takes", progress)
+        else:
+            used = record(requests, voice, progress)
         for group, take in zip(groups, used):
             assign(group, take)
     if offsets is None:
@@ -275,7 +295,8 @@ def build(
     b.update(
         wave=wave,
         voice=current,
-        model=REV,
+        model=model,
+        reference=conversation.REFERENCE if fixed else None,
         dictionary=sha(folder / "dictionary.json"),
         audio=sha(wav),
         id=folder.name,

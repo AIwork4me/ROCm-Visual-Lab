@@ -47,6 +47,15 @@
             <div class="row">
               <small>每行旁白对应一句字幕。选一种画法查看写法。</small>
               <select id="example" aria-label="画法示例">
+                <option>计时 | 29.671 | 9.894</option>
+                <option>派发 | 80 ms | 16 次前向计算</option>
+                <option>咖啡 | 磨豆 | 萃取 | 加奶</option>
+                <option>配方 | 磨豆 | 萃取 | 加奶</option>
+                <option>回放 | 捕获 | 回放</option>
+                <option>调度 | 逐个提交 | 整图提交</option>
+                <option>测速 | 2.958 | 2.949</option>
+                <option>校验 | 60 | 60</option>
+                <option>边界 | 2,470 | 2,476</option>
                 <option>提问 | 1,000,000 | 只改一个地方</option>
                 <option>
                   实测 | x = torch.ones( | 1_000_000, | device="cuda") | Radeon
@@ -65,13 +74,23 @@
               aria-label="分镜稿"
             ></textarea>
             <details>
-              <summary>声音与词典　·　沿用当前版本</summary>
+              <summary>声音与词典　·　<span id="voiceName"></span></summary>
+              <label>旁白来源
+                <select id="profile">
+                  <option value="engineer-v1">女工程师 · 像同事聊天</option>
+                  <option value="description">VoiceDesign · 声音描述</option>
+                </select>
+              </label>
+              <p id="fixed">一个真实的人，坐在你身边，兴致勃勃地分享她的发现。<br>
+                使用 VoiceDesignStudio 定版合成样音，由本机 Base 逐镜读稿。
+              </p>
+              <div id="custom">
               <label
                 >Voice Description<input
                   type="file"
                   id="inVoice"
                   accept=".txt" /></label
-              ><textarea id="voice" aria-label="声音描述"></textarea>
+              ><textarea id="voice" aria-label="声音描述"></textarea></div>
               <label
                 >已确认发音词典<input
                   type="file"
@@ -168,6 +187,7 @@
       </div>
     </main>
     <script src="/ui/art.js"></script>
+    <script src="/ui/graph.js"></script>
     <script src="/ui/draw.js"></script>
     <script src="/ui/app.js"></script>
   </body>

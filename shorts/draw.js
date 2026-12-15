@@ -20,6 +20,7 @@ function drawShot(b, i, sample, cover) {
     finish = cue("result", 0.65);
   const g = ez(show),
     u = ez(finish);
+  if (graphShot(b, dt, cover, show, finish)) return seen;
   title(b.scene.title, b.title, i % 2 ? T : Y);
   if (type === "提问") {
     group(o, 732 + sin(t * 2) * 6, 1, -0.036, () => {
@@ -229,7 +230,13 @@ function renderAt(frame, cover = false) {
     b = M.beats[i];
   let alpha = cover ? 1 : ez((sample - b.start) / 15000);
   let seen = [];
-  group(o, 916, 0.94 + 0.06 * alpha, 0, () =>
+  // The first 1.5 seconds use the actual poster under the opening narration.
+  const hook = i === 0 && b.poster;
+  const cut = hook ? Math.min(1.5, (b.end - b.start) / 48000, ...b.events.filter(e => e.action !== "boundary").map(e => (e.at - b.start) / 48000)) : 0;
+  if (hook && (cover || t < cut)) {
+    graphCover(b.poster, !cover);
+    seen = b.events.filter(e => e.action === "boundary" && e.at <= sample).map(e => e.id);
+  } else group(o, 916, 0.94 + 0.06 * alpha, 0, () =>
     group(-o, -916, 1, 0, () => {
       seen = drawShot(b, i, sample, cover);
     }),

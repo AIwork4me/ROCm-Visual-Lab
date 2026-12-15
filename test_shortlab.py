@@ -29,6 +29,35 @@ class ShortTest(unittest.TestCase):
             len(read((EXAMPLES / "template.md").read_text("utf8"), TERMS)["beats"]), 7
         )
 
+    def test_graph(self):
+        md = (EXAMPLES / "hip-graph.md").read_text("utf8")
+        beats = read(md, '{"HIP":"hip"}')["beats"]
+        self.assertEqual(len(beats), 9)
+        self.assertEqual(beats[0]["poster"][:3], ["AI配音", "无损提速", "2.95x"])
+        self.assertEqual(sum(len(b["events"]) for b in beats), 18)
+        self.assertIn("hip Graph", beats[4]["spoken"])
+        self.assertIn("HIP Graph", "".join(beats[4]["captions"]))
+        self.assertEqual(beats[7]["pair"]["count"], 416640)
+        self.assertEqual(len(beats[7]["pair"]["peaks"]), 217)
+        self.assertEqual(len(beats[7]["pair"]["tokens"]), 16)
+        for bad in ("计时 | 0 | 1", "计时 | 30 | nan", "计时 | 9,004 | 1"):
+            with self.assertRaises(ValueError):
+                read(md.replace("计时 | 29.671 | 9.894", bad), TERMS)
+        with self.assertRaises(ValueError):
+            read(md.replace("AI配音 | 无损提速", "AI配音"), TERMS)
+
+        board = {"beats": beats, "ep": "04", "dur": 94, "subs": []}
+        for i, b in enumerate(beats):
+            b.update(start=i * 48000, end=(i + 1) * 48000)
+        preview = {"chrome": "1", "renderer": ["a"]}
+        before = [frame_key(board, i, preview) for i in range(9)]
+        beats[0]["poster"][0] = "改封面"
+        beats[7]["pair"]["peaks"][0] += 1
+        self.assertEqual(
+            [i for i in range(9) if frame_key(board, i, preview) != before[i]],
+            [0, 7],
+        )
+
     def test_dictionary(self):
         for text in [
             '{"a":"b","a":"c"}',

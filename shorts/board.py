@@ -1,7 +1,9 @@
 """Narrow RVL Markdown profile for illustrated shorts."""
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 
 import numpy as np
 
@@ -10,6 +12,15 @@ from timeline import parse
 from .speech import dictionary, spoken
 
 SHAPES = {
+    "计时": 2,
+    "派发": 2,
+    "咖啡": 3,
+    "配方": 3,
+    "回放": 2,
+    "调度": 2,
+    "测速": 2,
+    "校验": 2,
+    "边界": 2,
     "步幅": 3,
     "提问": 2,
     "格子": 3,
@@ -54,7 +65,7 @@ def read(md, raw):
         raise ValueError("第 1 行请填写 # EP02：视频标题")
     for n, line in enumerate(md.splitlines()[1:], 2):
         if line.strip().startswith("#") and not re.fullmatch(
-            r"(?:##\s+S\d+[：:].+|###\s+B\d+[：:].+|####\s+(?:旁白|动画|字幕|事件|观察停顿))",
+            r"(?:##\s+S\d+[：:].+|###\s+B\d+[：:].+|####\s+(?:旁白|动画|字幕|事件|观察停顿|封面))",
             line.strip(),
         ):
             raise ValueError(f"第 {n} 行标题或字段不符合短片格式")
@@ -71,6 +82,17 @@ def read(md, raw):
             raise ValueError(
                 f"第 {line} 行画法或参数数量有误。支持 " + "、".join(SHAPES)
             )
+        if art[0] in ("计时", "测速", "校验", "边界") and not all(
+            re.fullmatch(
+                r"\d{1,4}(?:\.\d{1,3})?"
+                if art[0] in ("计时", "测速")
+                else r"\d{1,4}(?:,\d{3})?",
+                x,
+            )
+            and float(x.replace(",", "")) > 0
+            for x in art[1:]
+        ):
+            raise ValueError(f"第 {line} 行图表需要两个正数")
         if art[0] == "格子" and art[2] not in map(str, range(1, 9)):
             raise ValueError(f"第 {line} 行格子数应为 1–8")
         if art[0] == "步幅" and any(not re.fullmatch(r"-?\d{1,2}", v) for v in art[1:]):
@@ -88,6 +110,23 @@ def read(md, raw):
             raise ValueError(f"第 {line} 行附近标题或画面文字太长，请精简")
         if b["pause"] > 60 * 48000:
             raise ValueError(f"第 {line} 行附近停顿超过一分钟，请拆分")
+        if art[0] in ("校验", "派发"):
+            pair = Path(__file__).parent / "examples/verified-pair.json"
+            b["pair"] = json.loads(pair.read_text("utf8"))
+        if "封面" in f:
+            n, cover = f["封面"][0]
+            fields = [part.strip() for part in cover.split("|")]
+            if (
+                b is not beats[0]
+                or len(f["封面"]) != 1
+                or len(fields) != 6
+                or not all(fields)
+                or any(
+                    width(s) > limit for s, limit in zip(fields, [5, 6, 6, 5, 7, 23])
+                )
+            ):
+                raise ValueError(f"第 {n} 行封面仅限首镜，请用竖线分隔六项短文案")
+            b["poster"] = fields
         b["art"] = art
         lines = b["text"].splitlines()
         try:
