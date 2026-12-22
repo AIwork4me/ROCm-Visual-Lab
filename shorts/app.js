@@ -154,6 +154,7 @@ function disable() {
   for (let el of $("list").children) el.disabled = locked;
   $("release").disabled = busy || changed();
   $("render").disabled = locked || changed() || !!version?.qa;
+  $("compress").disabled = locked || changed() || !version?.delivery;
   $("save").disabled = locked || !changed();
   $("undo").disabled = locked || !undo.length;
   $("repair").disabled = $("retake").disabled = locked || changed();
@@ -688,7 +689,11 @@ async function follow(mode) {
         $("list").children[n].scrollIntoView({block:"nearest"});
       }
     }
-    if (mode === "export") {
+    if (mode === "compact") {
+      tab("release");
+      notify("小体积版已就绪。请回看字幕和运动画面，原片与素材包已保留。");
+    }
+    else if (mode === "export") {
       tab("release");
       notify(version.qa.reusedVideo ? "原片校验通过，已沿用视频并更新素材包。" : "成片已导出，请回看开场。");
     }
@@ -740,6 +745,7 @@ async function run(mode) {
 for (let [id, mode] of Object.entries({
   build: "preview",
   render: "export",
+  compress: "compact",
   repair: "repair",
   retake: "line",
   save: "timing",

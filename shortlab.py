@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from shorts import conversation
 from shorts.assist import suggest
 from shorts.board import outline
+from shorts.compact import compact, delivery
 from shorts.export import export, proof
 from shorts.launch import KEY
 from shorts.produce import build, load, read
@@ -65,6 +66,7 @@ def folder(key):
 
 def info(d):
     timeline = load(d / "timeline.json")
+    qa = load(d / "qa.json")
     return {
         "id": d.name,
         "script": (d / "episode.md").read_bytes().decode(),
@@ -73,7 +75,8 @@ def info(d):
         "dictionary": (d / "dictionary.json").read_bytes().decode(),
         "timeline": timeline,
         "verticalCover": (d / "cover-9x16.png").is_file(),
-        "qa": load(d / "qa.json"),
+        "qa": qa,
+        "delivery": delivery(d, qa),
         "hasReport": (d / "review.json").is_file(),
     }
 
@@ -118,6 +121,11 @@ def assets(name: str):
 @app.get("/media/{key}/{name}")
 def media(key: str, name: str):
     d = folder(key)
+    if name == "video-compact.mp4":
+        available = delivery(d, load(d / "qa.json"))
+        if not available or available.get("file") != name:
+            raise HTTPException(404, "请重新生成小体积版")
+        return FileResponse(d / name)
     if (
         name
         not in (
@@ -240,11 +248,17 @@ def progress(text):
 @app.post("/run")
 def run(q: Request):
     prev = folder(q.previous) if q.previous else None
-    if q.mode not in ("all", "repair", "line", "preview", "timing", "export") or (
-        not prev and q.mode not in ("preview", "all")
-    ):
+    if q.mode not in (
+        "all",
+        "repair",
+        "line",
+        "preview",
+        "timing",
+        "export",
+        "compact",
+    ) or (not prev and q.mode not in ("preview", "all")):
         raise HTTPException(422, "请先生成预览")
-    if q.mode != "export":
+    if q.mode not in ("export", "compact"):
         validate(q)
     elif (
         any(
@@ -259,13 +273,20 @@ def run(q: Request):
         or load(prev / "timeline.json")["offsets"] != q.offsets
     ):
         raise HTTPException(422, "内容或对齐有变动，请先保存新版预览")
+    if q.mode == "compact":
+        qa = load(prev / "qa.json", {})
+        if qa.get("decode") != "PASS" or not qa.get("sha256"):
+            raise HTTPException(422, "请先导出并校验原片")
     if not lock.acquire(False):
         raise HTTPException(409, "已有任务正在运行")
     status.update(message="准备中", error="", busy=True, id="", start=time.time())
 
     def work():
         try:
-            if q.mode == "export":
+            if q.mode == "compact":
+                compact(prev / "video.mp4", expected=qa["sha256"], progress=progress)
+                d = prev
+            elif q.mode == "export":
                 d = export(prev, progress)
             else:
                 d = build(

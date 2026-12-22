@@ -122,6 +122,30 @@ function screenMode() {
   $("guide").hidden = movie || staticOnly || !$("safe").checked;
 }
 
+function presentDelivery(info) {
+  $("delivery").hidden = !info;
+  if (!info) return;
+  const mb = n => (n / 1e6).toFixed(2) + " MB";
+  const original = info.file === "video.mp4";
+  const download = $("compactDownload"), preview = $("compactPreview");
+  $("compress").hidden = !!info.file;
+  download.hidden = !info.file;
+  preview.hidden = !info.file || original;
+  const size = mb(info.originalBytes);
+  if (!info.file) {
+    $("sizeLabel").textContent = "原片 " + size + " · 分享目标 ≤ " + info.limitMB + " MB";
+    $("sizeTip").textContent = "保留 1080p 和原声。另存副本，完成后检查画质。";
+    return;
+  }
+  $("sizeLabel").textContent = original
+    ? "原片 " + size + " · 无需压缩"
+    : "分享版 " + mb(info.bytes) + " · 原片 " + size;
+  $("sizeTip").textContent = "邮件附件编码后约 " + mb(info.mimeBytes) + "，另计正文和签名。";
+  preview.href = download.href = media(info.file);
+  download.download = "EP" + M.ep + "-" + info.file;
+  download.textContent = original ? "下载原片 ↓" : "下载小体积版 ↓";
+}
+
 function presentPost() {
   const saved = M && !dirty(), ready = saved && version.qa;
   const board = saved ? M : draft;
@@ -131,6 +155,7 @@ function presentPost() {
   $("render").hidden = !saved || !!ready;
   $("record").hidden = !!saved;
   $("kit").hidden = !ready;
+  presentDelivery(ready && version.delivery);
   if (ready) {
     $("kit").href = media("kit.zip");
     $("kit").download = "EP" + M.ep + "-kit.zip";
