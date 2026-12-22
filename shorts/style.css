@@ -359,6 +359,16 @@ button[aria-pressed="true"],
   gap: 8px;
 }
 #output a { padding: 8px 4px; font-size: 13px; }
+#delivery {
+  padding: 12px 14px;
+  background: #f0f8f5;
+  border-left: 3px solid var(--teal);
+  border-radius: 4px 9px 9px 4px;
+  font-size: 14px;
+}
+#delivery > div { flex: 1 1 230px; }
+#delivery small { display: block; margin-top: 3px; }
+#delivery strong, #delivery .link { color: var(--teal); }
 #draftCover, #movie {
   display: block;
   width: 100%;
@@ -414,6 +424,8 @@ button[aria-pressed="true"],
 #postText .accent { color: var(--teal); }
 #copyNotes { padding: 10px 20px; font-size: 13px; background: #fff3c8; }
 @media (max-width: 560px) {
+  #delivery > div { flex-basis: 100%; }
+  #delivery { justify-content: space-between; }
   #feed { width: 84px; }
   #headline { font-size: 17px; }
   .post-head { gap: 14px; padding: 14px; }

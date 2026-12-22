@@ -89,6 +89,12 @@ Each 30 fps frame corresponds to 1,600 samples of the 48 kHz master. The player 
 
 Find the new version under `output/shorts/<version>/`. The kit includes a 1080 × 1920 H.264/AAC video, a 3:4 cover, a 9:16 cover when a poster is specified, `post.txt`, SRT captions, the WAV master, the script and timeline. Review on a phone and check the source files before sharing the ZIP. Posting stays manual.
 
+### Share a smaller MP4
+
+After export, choose **生成小体积版** in **03 成片与文案**. The default file budget is 17 MB. Smaller originals are reused. Larger videos get a separate two-pass H.264 copy at 1080 × 1920 and 30 fps with the original AAC packets. Re-encoding is lossy. Use **回看** to review fine text and motion before sharing the MP4. Both the original and the ZIP stay intact.
+
+For an existing local export, run `python -m shorts.compact "video.mp4"` with FFmpeg and FFprobe on PATH. Add `--max-mb 24` for a larger budget. The estimate includes Base64 wrapping and excludes the rest of the message. No email is sent.
+
 ## Contribute
 
 Try the [shared storage](shorts/examples/template.md) or [memory and precision](shorts/examples/EP02.md) example. For animation changes, start with [draw.js](shorts/draw.js), run `python -m unittest discover` and check frames around each cue. When [reporting a problem](https://github.com/AIwork4me/ROCm-Visual-Lab/issues), include the shot, timestamp, expected result and GPU, with personal information removed.
