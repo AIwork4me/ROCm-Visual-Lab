@@ -28,6 +28,10 @@
 
 想自己动手？先把首镜的「1份稿」改成「一份稿」。封面和发布标题会一起变化，这一步不用录音。[跟着做一次 →](shorts/guide.md#跟着第-5-期做一次)
 
+## 用真实硬件和公开跑分讲清一个选择
+
+双卡 R9700 跑 Qwen4，如何区分一个人出字快和十六个人少排队？[90 秒实拍短片制作指南](shorts/examples/field_report/README.md)用七段讲解串起装机照片、项目截图和同条件数据。可以直接复制[下一期任务单](shorts/examples/field_report/next.md)，或把[完整分镜](shorts/examples/field_report/r9700.md)粘到工作台预演。使用外部 Series 配音时，附带脚本可按本机新录音重算转场和字幕草稿。
+
 ## 做自己的第一条短片
 
 **已经在用 VoiceDesignStudio？** 把两份仓库放在同一个父目录，确认已下载 Base 模型，准备好 Chrome、FFmpeg 和 FFprobe。进入 Visual Lab 目录，运行下方两条命令。以后双击 `start.bat` 即可。
