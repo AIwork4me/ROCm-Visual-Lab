@@ -14,3 +14,4 @@ overrides.json
 .ruff_cache/
 studio/
 versions/
+voice_assets/
