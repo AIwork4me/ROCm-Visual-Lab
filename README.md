@@ -140,6 +140,8 @@ AI配音 | 无损提速 | 2.95x | 你知道 | 怎么做吗？ | RX 7900 XTX · V
 
 已有本地成片也可以运行 `python -m shorts.compact "成片.mp4"`。参见[调整体积和检查画质](shorts/guide.md#小体积分享)。
 
+导出后如果只是想按改过的字幕返工，先运行 `python -m shorts.srt_revision captions.srt edited.srt --timeline timeline.json`，产出一张「改字/改时/删/增 + 字幕覆盖空档」的修订单，再按[从改过的 SRT 返工](shorts/srt-revision.md)只重做受影响部分。**SRT 是字幕导出，不是音轨或时间线的编辑源。**
+
 ## 参与改进
 
 - **写分镜**　从[共享存储](shorts/examples/template.md)或[显存与精度](shorts/examples/EP02.md)开始。贡献时请附实验条件与可复现的结果。

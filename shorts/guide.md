@@ -180,3 +180,5 @@ python -m shorts.compact "成片.mp4" --max-mb 24
 首次运行优先读取本机已批准的 pronunciation_dictionary_v1.8.0.json，缺失时读取 VoiceDesignStudio 内置词典。也可在“声音与词典”导入。新一期沿用当前词典，更换声音会影响全片。更改词典只影响读法发生变化的镜头。只改画面可复用录音。导出会按浏览器、绘图代码、前镜图形、时间轴、总长和字幕检查画面缓存。全局进度条依赖片长，时长变了可能全片重绘。最终总是重组并解码校验新版本。
 
 每个成功预览保存在 output/shorts/版本号/。timeline.json 记载取音、估算点、偏移和依赖，preview.json 记录抽帧检查，qa.json 记录成片检测。新素材包包含 MP4、封面、字幕、混音、稿件、时间轴和 post.txt 发布文案。旧素材包保持原样。原始录音放在 takes，需保留以便再编辑。frames 是可重建的帧缓存。不要把本地声音、词典、日志和媒体加入 Git。技术通过后仍待本人听审、手机预览与发布决定。
+
+成片后若拿到一份改过的 captions.srt，先运行 `python -m shorts.srt_revision captions.srt edited.srt --timeline timeline.json` 生成改字/改时/删/增和字幕空档的修订单；SRT 不是时间线或音轨的编辑源，做法见[从改过的 SRT 返工](srt-revision.md)。
