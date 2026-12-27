@@ -1,0 +1,1707 @@
+{
+  "A": {
+    "seed": 2148841791,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 207,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.945113499998115,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 47.68162989999837,
+    "seconds": 16.48,
+    "rtf": 2.893302785194076,
+    "speed": 0.34562576897147057,
+    "peak_allocated": 5152040448,
+    "peak_reserved": 5419040768,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797122103.768735,
+    "sha256": "9cb08e1c7a10289860c771703e830db697e5f71e85d4ed6081693b01cf354fcc",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "B": {
+    "seed": 2148841792,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 215,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.945113499998115,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 36.30715439999767,
+    "seconds": 17.12,
+    "rtf": 2.120744999999864,
+    "speed": 0.4715324096013732,
+    "peak_allocated": 5186327040,
+    "peak_reserved": 5486149632,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797122140.258898,
+    "sha256": "904e7d6f1e6afae921fadb0fc13ac2a596e4bed86f896fbc3559b839b61253be",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "C": {
+    "seed": 2148841793,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 199,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.945113499998115,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 33.286245000002964,
+    "seconds": 15.84,
+    "rtf": 2.1014043560607933,
+    "speed": 0.47587224092109487,
+    "peak_allocated": 5118900736,
+    "peak_reserved": 5402263552,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797122173.7258582,
+    "sha256": "8fa740feb460eca19183208c2b45ec756b2dd759a7958d23b0d5a611d9543d9a",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "E0": {
+    "seed": 20261213,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 211,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 5.067902999995567,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 53.99712290000025,
+    "seconds": 16.8,
+    "rtf": 3.214114458333348,
+    "speed": 0.3111276878790874,
+    "peak_allocated": 5169433600,
+    "peak_reserved": 5463080960,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797121840.5804818,
+    "sha256": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "E1": {
+    "seed": 20261213,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 211,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 5.067902999995567,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 24.23483850000048,
+    "seconds": 16.8,
+    "rtf": 1.442549910714314,
+    "speed": 0.6932169158048925,
+    "peak_allocated": 4782732800,
+    "peak_reserved": 5041553408,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797121864.9942787,
+    "sha256": "10fb8908339f7a63801250e8583c22c2cf50c89aae5e26812a8b02a40b337b1c",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "E2": {
+    "seed": 20261213,
+    "trace": {
+      "input_tokens": 270,
+      "generated_tokens": 203,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.75,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      },
+      "instruct_sha256": "62fb3a4ae3601734995547e09b1ec747018145be888fc209f9fa6e6713fdcc19"
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 5.067902999995567,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.75,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 30.465462899999693,
+    "seconds": 16.16,
+    "rtf": 1.8852390408415651,
+    "speed": 0.5304367129770466,
+    "peak_allocated": 5135499264,
+    "peak_reserved": 5425332224,
+    "hits": [
+      [
+        33,
+        "AMD",
+        "AMD"
+      ],
+      [
+        37,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        47,
+        "AMD",
+        "AMD"
+      ],
+      [
+        51,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        66,
+        "GPU",
+        "GPU"
+      ],
+      [
+        75,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797121895.6236088,
+    "sha256": "9aee1c11476025da50bae63d5ea7959e164b32e3b9560f42859da153e228e39b",
+    "sha_spoken": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37",
+    "sha_display": "d0bbc8823a9c352b478f8dfccdf7829b23cb4e4540634c1e3eba3ead7ac755b3"
+  },
+  "T0": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 320,
+      "generated_tokens": 220,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.406174499999906,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.465252699999837,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 32.07662279999931,
+    "seconds": 17.52,
+    "rtf": 1.8308574657533856,
+    "speed": 0.5461921633470832,
+    "peak_allocated": 5061441024,
+    "peak_reserved": 5165285376,
+    "hits": [
+      [
+        38,
+        "GPU",
+        "GPU"
+      ],
+      [
+        49,
+        "AMD",
+        "AMD"
+      ],
+      [
+        57,
+        "GPU",
+        "GPU"
+      ],
+      [
+        66,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797121954.399771,
+    "sha256": "9db506ef82ff72118730087907d8227e51e4d8eb51775bb3d1702968329b717e",
+    "sha_spoken": "7976cae388c019fc19ccc9f13dbb249c96fb377c6a607cbaabae3abeaffaaac3",
+    "sha_display": "640eeff3a3305a8a2461d548bf505f2ccc2bab550f29cad409e0307559b29197"
+  },
+  "T1": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 421,
+      "generated_tokens": 485,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.406174499999906,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.465252699999837,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 64.64347150000685,
+    "seconds": 38.72,
+    "rtf": 1.6695111441117474,
+    "speed": 0.598977732809351,
+    "peak_allocated": 5124307968,
+    "peak_reserved": 5513412608,
+    "hits": [
+      [
+        66,
+        "AMD RDNA 3",
+        "AMD，RDNA 3"
+      ],
+      [
+        81,
+        "GPU",
+        "GPU"
+      ],
+      [
+        90,
+        "WMMA",
+        "WMMA"
+      ],
+      [
+        102,
+        "Wavefront",
+        "Wavefront"
+      ],
+      [
+        136,
+        "BF16",
+        "BF16"
+      ],
+      [
+        143,
+        "FP16",
+        "FP16"
+      ],
+      [
+        159,
+        "FP32",
+        "FP32"
+      ],
+      [
+        173,
+        "AMD",
+        "AMD"
+      ],
+      [
+        177,
+        "CDNA",
+        "CDNA"
+      ],
+      [
+        186,
+        "MFMA",
+        "MFMA"
+      ],
+      [
+        210,
+        "ROCm",
+        "Rock 'em"
+      ],
+      [
+        222,
+        "HIP",
+        "hip"
+      ],
+      [
+        232,
+        "GPU",
+        "GPU"
+      ],
+      [
+        236,
+        "Kernel",
+        "kernel"
+      ],
+      [
+        246,
+        "GEMM",
+        "gemm"
+      ]
+    ],
+    "created": 1797122019.1356492,
+    "sha256": "7770717007f49d3eb4d8fd29e3cf16890acc406e321f6f9ba9f393b2169ec1dd",
+    "sha_spoken": "97c49dbb3d6303295b376a2fd8b9af91fc7711dd8760d3a2edd097ba7e961bc0",
+    "sha_display": "110aedf13a5c288b2517ec9d21efc10604dfb3cc616e473f17455861375da3b1"
+  },
+  "T2": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 909,
+      "generated_tokens": 2188,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.406174499999906,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.465252699999837,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 328.0817645999996,
+    "seconds": 174.96,
+    "rtf": 1.87518155349794,
+    "speed": 0.5332816964493985,
+    "peak_allocated": 5727038976,
+    "peak_reserved": 6069157888,
+    "hits": [
+      [
+        58,
+        "GPU",
+        "GPU"
+      ],
+      [
+        104,
+        "GPU",
+        "GPU"
+      ],
+      [
+        120,
+        "AMD",
+        "AMD"
+      ],
+      [
+        124,
+        "GPU",
+        "GPU"
+      ],
+      [
+        143,
+        "Wavefront",
+        "Wavefront"
+      ],
+      [
+        155,
+        "NVIDIA",
+        "Nvidia"
+      ],
+      [
+        162,
+        "GPU",
+        "GPU"
+      ],
+      [
+        181,
+        "Warp",
+        "warp"
+      ],
+      [
+        189,
+        "SIMD",
+        "sim dee"
+      ],
+      [
+        209,
+        "GPU",
+        "GPU"
+      ],
+      [
+        269,
+        "AMD RDNA 3",
+        "AMD，RDNA 3"
+      ],
+      [
+        284,
+        "WMMA",
+        "WMMA"
+      ],
+      [
+        312,
+        "AMD",
+        "AMD"
+      ],
+      [
+        316,
+        "CDNA",
+        "CDNA"
+      ],
+      [
+        325,
+        "MFMA",
+        "MFMA"
+      ],
+      [
+        375,
+        "FP16",
+        "FP16"
+      ],
+      [
+        382,
+        "BF16",
+        "BF16"
+      ],
+      [
+        398,
+        "FP32",
+        "FP32"
+      ],
+      [
+        452,
+        "GPU",
+        "GPU"
+      ],
+      [
+        464,
+        "GPU",
+        "GPU"
+      ],
+      [
+        471,
+        "VGPR",
+        "VGPR"
+      ],
+      [
+        485,
+        "SGPR",
+        "SGPR"
+      ],
+      [
+        516,
+        "LDS",
+        "LDS"
+      ],
+      [
+        603,
+        "AMD",
+        "AMD"
+      ],
+      [
+        611,
+        "GPU",
+        "GPU"
+      ],
+      [
+        620,
+        "ROCm",
+        "Rock 'em"
+      ],
+      [
+        632,
+        "HIP",
+        "hip"
+      ],
+      [
+        647,
+        "GPU",
+        "GPU"
+      ],
+      [
+        651,
+        "Kernel",
+        "kernel"
+      ],
+      [
+        666,
+        "Triton",
+        "triton"
+      ],
+      [
+        719,
+        "Transformer",
+        "Transformer"
+      ],
+      [
+        740,
+        "Token",
+        "Token"
+      ],
+      [
+        748,
+        "GPU",
+        "GPU"
+      ],
+      [
+        769,
+        "GEMM",
+        "gemm"
+      ],
+      [
+        819,
+        "SDPA",
+        "SDPA"
+      ],
+      [
+        833,
+        "Query",
+        "Query"
+      ],
+      [
+        841,
+        "Key",
+        "Key"
+      ],
+      [
+        861,
+        "Softmax",
+        "Softmax"
+      ],
+      [
+        881,
+        "Value",
+        "Value"
+      ],
+      [
+        924,
+        "FlashAttention",
+        "FlashAttention"
+      ],
+      [
+        968,
+        "GPU",
+        "GPU"
+      ],
+      [
+        1042,
+        "AMD",
+        "AMD"
+      ],
+      [
+        1046,
+        "Ryzen",
+        "Ryzen"
+      ],
+      [
+        1068,
+        "AMD",
+        "AMD"
+      ],
+      [
+        1072,
+        "Radeon",
+        "Ray-dee-on"
+      ],
+      [
+        1110,
+        "ROCm",
+        "Rock 'em"
+      ],
+      [
+        1166,
+        "GPU",
+        "GPU"
+      ],
+      [
+        1209,
+        "GPU",
+        "GPU"
+      ]
+    ],
+    "created": 1797122347.4499516,
+    "sha256": "c3d95c6eaa8ceecfc940fb20f489b26b47d3bcbe2aa6372d91ca93f1053bc421",
+    "sha_spoken": "40a6abe964ecbfb1b5c70764d64e7bfdbc4cd2cf4725650597e76080422e9c12",
+    "sha_display": "14c02bfd10cf871a0521a05913a7d56bec1a24e559f15a1c2c9a6d53b3922445"
+  },
+  "GUI": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 320,
+      "generated_tokens": 220,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 6.132595800001582,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 16.974404599997797,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 48.07378790000075,
+    "seconds": 17.52,
+    "rtf": 2.743937665525157,
+    "speed": 0.3644397657293763,
+    "peak_allocated": 5061441024,
+    "peak_reserved": 5165285376,
+    "hits": [
+      [
+        38,
+        "GPU",
+        "GPU"
+      ],
+      [
+        49,
+        "AMD",
+        "AMD"
+      ],
+      [
+        57,
+        "GPU",
+        "GPU"
+      ],
+      [
+        66,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797122348.3324807,
+    "sha256": "ce9cbe7b6c54ca26dabfb453df61fcfaa41f8a708a5bd5bb41b36416dcff02cd",
+    "sha_spoken": "7976cae388c019fc19ccc9f13dbb249c96fb377c6a607cbaabae3abeaffaaac3",
+    "sha_display": "640eeff3a3305a8a2461d548bf505f2ccc2bab550f29cad409e0307559b29197"
+  },
+  "before": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 293,
+      "generated_tokens": 80,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 5.105025999997451,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.516575399997237,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 16.160404700000072,
+    "seconds": 6.32,
+    "rtf": 2.5570260601265935,
+    "speed": 0.3910793149876978,
+    "peak_allocated": 5034082816,
+    "peak_reserved": 5209325568,
+    "hits": [
+      [
+        3,
+        "ROCm",
+        "Rock 'em"
+      ],
+      [
+        15,
+        "HIP",
+        "hip"
+      ],
+      [
+        25,
+        "GPU",
+        "GPU"
+      ],
+      [
+        29,
+        "Kernel",
+        "kernel"
+      ],
+      [
+        39,
+        "GEMM",
+        "gemm"
+      ]
+    ],
+    "created": 1797122442.0093453,
+    "sha256": "bb9df08d7cf6d1b84c2be01dc6340e012b6f8a1ad96ee82ca64e215c86d4e3e9",
+    "sha_spoken": "3bf82bbc9c29c4b6a0bb5cb141432f15ee525c04864da27ac9d9e18110e47c54",
+    "sha_display": "af551f019fbca2d4f9947252c58f9d699c24ba52b77b3e5ddc36d826b93c1a6c"
+  },
+  "after": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 292,
+      "generated_tokens": 80,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 5.105025999997451,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.516575399997237,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 10.566846300003817,
+    "seconds": 6.32,
+    "rtf": 1.6719693512664267,
+    "speed": 0.5980970878697949,
+    "peak_allocated": 5033672192,
+    "peak_reserved": 5423235072,
+    "hits": [
+      [
+        3,
+        "ROCm",
+        "Rock 'em"
+      ],
+      [
+        15,
+        "HIP",
+        "hip"
+      ],
+      [
+        25,
+        "GPU",
+        "GPU"
+      ],
+      [
+        29,
+        "Kernel",
+        "kernel"
+      ],
+      [
+        39,
+        "GEMM",
+        "gem"
+      ]
+    ],
+    "created": 1797122452.6644187,
+    "sha256": "8842937b9c7ad7f38881712d6b05c893e2a499c2da3f17fd5582833cd2132240",
+    "sha_spoken": "13258a37b7bcf6dc951627fa86f0bc03ee2323306a772ed2359ffd6d87f58e09",
+    "sha_display": "af551f019fbca2d4f9947252c58f9d699c24ba52b77b3e5ddc36d826b93c1a6c"
+  },
+  "transfer": {
+    "seed": 42,
+    "trace": {
+      "input_tokens": 320,
+      "generated_tokens": 220,
+      "eos": true,
+      "device": "cuda:0",
+      "effective": {
+        "max_new_tokens": 8192,
+        "do_sample": true,
+        "top_k": 50,
+        "top_p": 1.0,
+        "temperature": 0.9,
+        "subtalker_dosample": true,
+        "subtalker_top_k": 50,
+        "subtalker_top_p": 1.0,
+        "subtalker_temperature": 0.9,
+        "repetition_penalty": 1.05
+      }
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.13",
+      "torch": "2.14.0+rocm10.2.0",
+      "hip": "7.17.26434",
+      "rocm": "10.2.0",
+      "qwen": "0.1.1",
+      "gpu": "AMD Radeon(TM) 8060S Graphics",
+      "arch": "gfx1151",
+      "memory": 106213015552,
+      "sdpa": "torch.bfloat16",
+      "matmul": 64.0,
+      "binary_rope": true,
+      "load_s": 4.664942899995367,
+      "device": "cuda:0",
+      "speakers": [],
+      "languages": [
+        "auto",
+        "chinese",
+        "english",
+        "french",
+        "german",
+        "italian",
+        "japanese",
+        "korean",
+        "portuguese",
+        "russian",
+        "spanish"
+      ],
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "attention": "sdpa",
+      "precision": "torch.bfloat16",
+      "context": 32768,
+      "icl": true,
+      "prompt_s": 13.678305699999328,
+      "ref_sha": "d58cffbc50153887a059bb69d057094d1425876b0077eb12c244726ddf668748",
+      "ref_text_sha": "fd8eee4191e4b31f44c95fc74776ef0874b277cc754149af59a8e17ceef9db37"
+    },
+    "params": {
+      "do_sample": true,
+      "repetition_penalty": 1.05,
+      "temperature": 0.9,
+      "top_p": 1.0,
+      "top_k": 50,
+      "subtalker_dosample": true,
+      "subtalker_temperature": 0.9,
+      "subtalker_top_p": 1.0,
+      "subtalker_top_k": 50,
+      "max_new_tokens": 8192,
+      "language": "Auto",
+      "non_streaming_mode": true
+    },
+    "elapsed": 38.4689209000062,
+    "seconds": 17.52,
+    "rtf": 2.195714663242363,
+    "speed": 0.45543258272152826,
+    "peak_allocated": 5061441024,
+    "peak_reserved": 5165285376,
+    "hits": [
+      [
+        38,
+        "GPU",
+        "GPU"
+      ],
+      [
+        49,
+        "AMD",
+        "AMD"
+      ],
+      [
+        57,
+        "GPU",
+        "GPU"
+      ],
+      [
+        66,
+        "ROCm",
+        "Rock 'em"
+      ]
+    ],
+    "created": 1797122467.3257587,
+    "sha256": "189c62362238955353a7d2b743ecaa866abf11a882cf07335338cd1b38d5d59f",
+    "sha_spoken": "7976cae388c019fc19ccc9f13dbb249c96fb377c6a607cbaabae3abeaffaaac3",
+    "sha_display": "640eeff3a3305a8a2461d548bf505f2ccc2bab550f29cad409e0307559b29197"
+  }
+}
