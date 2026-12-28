@@ -36,7 +36,7 @@ class FieldReportTest(unittest.TestCase):
                 outline((EXAMPLE.parent.parent / name).read_text("utf8"))["beats"]
             )
 
-    def example(self):
+    def example(self, frames=90, tail=1800):
         board = self.root / "notes.md"
         board.write_text(
             "# EP21：为什么\n## S01：对照\n"
@@ -45,10 +45,11 @@ class FieldReportTest(unittest.TestCase):
             "### B02：二\n#### 旁白\n后一段。\n#### 动画\n提问 | 一次 | 核对\n",
             encoding="utf8",
         )
-        data = np.zeros(72000)
+        data = np.zeros(frames * 800, dtype=np.float32)
+        last = len(data) - tail
         data[2400:13000] = 0.15
         data[16300:27600] = 0.15
-        data[32400:70200] = 0.15
+        data[32400:last] = 0.15
         wav = self.root / "narration.wav"
         video = self.root / "video-48k.wav"
         sf.write(wav, data, 24000)
@@ -60,7 +61,7 @@ class FieldReportTest(unittest.TestCase):
             "video_sha256": sha(video),
             "parts": [
                 {"text": "前一段。再接一句。", "start": 2400, "end": 27600},
-                {"text": "后一段。", "start": 32400, "end": 70200},
+                {"text": "后一段。", "start": 32400, "end": last},
             ],
         }
         (self.root / "mix.json").write_text(json.dumps(meta), encoding="utf8")
@@ -82,6 +83,20 @@ class FieldReportTest(unittest.TestCase):
         srt = (self.out / "draft.srt").read_text("utf8")
         self.assertIn("第一行", srt)
         self.assertIn("00:00:01,267 --> 00:00:03,000", srt)
+
+    def test_cut_and_final_caption_follow_actual_mix(self):
+        for frames, timecode in ((2317, "00:01:17,233"), (3105, "00:01:43,500")):
+            with self.subTest(frames=frames):
+                board, meta = self.example(frames, tail=14400)
+                out = self.root / str(frames)
+                prepare(board, out, self.root)
+                edit = json.loads((out / "edit.json").read_text("utf8"))
+                self.assertEqual(edit["cut_frames"], [0, 38, frames])
+                self.assertEqual(edit["frames"], frames)
+                self.assertEqual(edit["captions"][-1]["end"], frames)
+                self.assertEqual(frames * 800 - meta["parts"][-1]["end"], 14400)
+                srt = (out / "draft.srt").read_text("utf8").rstrip()
+                self.assertTrue(srt.endswith(f"--> {timecode}\n后一段"))
 
     def test_reject_stale_text_wave_and_overlapping_parts(self):
         board, meta = self.example()

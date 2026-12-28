@@ -30,7 +30,7 @@
 
 ## 用真实硬件和公开跑分讲清一个选择
 
-双卡 R9700 跑 Qwen4，如何区分一个人出字快和十六个人少排队？[90 秒实拍短片制作指南](shorts/examples/field_report/README.md)用七段讲解串起装机照片、项目截图和同条件数据。可以直接复制[下一期任务单](shorts/examples/field_report/next.md)，或把[完整分镜](shorts/examples/field_report/r9700.md)粘到工作台预演。使用外部 Series 配音时，附带脚本可按本机新录音重算转场和字幕草稿。
+双卡 R9700 跑 Qwen4，如何区分一个人出字快和十六个人少排队？[实拍短片制作指南](shorts/examples/field_report/README.md)用七段讲解串起装机照片、项目截图和同条件数据。新片按内容决定长短，讲清选择，留足读完结论的时间。可以直接复制[下一期任务单](shorts/examples/field_report/next.md)，或把[完整分镜](shorts/examples/field_report/r9700.md)粘到工作台预演。使用外部 Series 配音时，附带脚本可按本机新录音重算转场和字幕草稿。
 
 ## 做自己的第一条短片
 

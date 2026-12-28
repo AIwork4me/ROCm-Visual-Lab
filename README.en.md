@@ -6,9 +6,9 @@ Turn a Markdown storyboard into a narrated vertical video, two covers and a soci
 
 ![ROCm Visual Lab. The cover stays on the left while the short demonstrates a coffee recipe, graph replay and a timing comparison.](docs/images/rocm-visual-lab.webp)
 
-## Plan a 90-second hardware explainer
+## Plan a hardware explainer
 
-The [Chinese production guide](shorts/examples/field_report/README.md) follows a dual-R9700 Qwen4 video from benchmark sources to the email copy. Reuse the [brief](shorts/examples/field_report/next.md) or paste the [seven-shot storyboard](shorts/examples/field_report/r9700.md) into the workbench for an illustrated preview. A local script can draft captions and cut points from a new VoiceDesignStudio Series mix. Supply your own authorized audio and photos for the edited version.
+The [Chinese production guide](shorts/examples/field_report/README.md) follows a dual-R9700 Qwen4 video from benchmark sources to the email copy. Let the question and its answer set the length. Leave time to hear the last word and read the recommendation. Reuse the [brief](shorts/examples/field_report/next.md) or paste the [seven-shot storyboard](shorts/examples/field_report/r9700.md) into the workbench for an illustrated preview. A local script can draft captions and cut points from a new VoiceDesignStudio Series mix. Supply your own authorized audio and photos for the edited version.
 
 ## Try it without a GPU
 
